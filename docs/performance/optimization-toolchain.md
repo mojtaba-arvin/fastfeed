@@ -2,7 +2,7 @@
 
 The foundation pins the following build-time toolchain. Exact-head GitHub Actions on 2026-12-03 completed clean npm ci, dependency audit, tests, static build, output measurement, and sitemap smoke test.
 
-The starter route baseline measured by the CI runner is 2,951 raw HTML bytes, 1,478 gzip bytes, and 1,108 Brotli bytes. It emits no browser JavaScript. This is a starter-page baseline only; representative content and image routes still need to be benchmarked.
+The optimized starter route measures 2,925 raw HTML bytes, 1,468 gzip bytes, and 1,085 Brotli bytes; the separate favicon adds 227 raw / 181 gzip / 166 Brotli bytes. Total static output is 3,152 raw / 1,649 gzip / 1,251 Brotli bytes. It emits no browser JavaScript. A same-compressor baseline with readable CSS Module names was 2,951 / 1,479 / 1,097 bytes, so short names save 26 raw, 11 gzip and 12 Brotli bytes on this route. This is a starter-page baseline only; representative content and image routes still need to be benchmarked.
 
 | Package | Version | Role |
 | --- | ---: | --- |
