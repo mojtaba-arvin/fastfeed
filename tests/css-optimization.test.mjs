@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import postcss from "postcss";
 import purgecss from "@fullhuman/postcss-purgecss";
+import createScopedName from "mini-css-class-name/postcss-modules";
 
 const purge = (css, html) =>
   postcss([
@@ -42,4 +43,20 @@ test("preserves safelisted selectors and Astro scoped selectors", async () => {
   assert.match(result.css, /\.always-keep/);
   assert.match(result.css, /data-astro-cid-abc123/);
   assert.doesNotMatch(result.css, /\.unused/);
+});
+
+test("generates stable, valid, collision-free short CSS Module names", () => {
+  const generate = createScopedName();
+  const wordmark = generate("wordmark", "src/styles/brand.module.css");
+  const eyebrow = generate("eyebrow", "src/styles/brand.module.css");
+  const sameWordmark = generate("wordmark", "src/styles/brand.module.css");
+  const otherModule = generate("wordmark", "src/styles/other.module.css");
+
+  assert.equal(wordmark, sameWordmark);
+  assert.notEqual(wordmark, eyebrow);
+  assert.notEqual(wordmark, otherModule);
+  assert.match(wordmark, /^[a-zA-Z_][a-zA-Z0-9_-]*$/);
+  assert.match(eyebrow, /^[a-zA-Z_][a-zA-Z0-9_-]*$/);
+  assert.ok(wordmark.length <= 2);
+  assert.ok(eyebrow.length <= 2);
 });
