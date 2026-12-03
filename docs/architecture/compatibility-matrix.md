@@ -13,6 +13,7 @@
 | CSS unused-selector removal | @fullhuman/postcss-purgecss 9.1.0 | PostCSS 8 plugin, Node >=22.12; dev-only. Dynamic classes and Astro scope selectors are protected/tested. | Installed; production build gate pending |
 | CSS minification | lightningcss 1.33.0 | Vite 8 uses Lightning CSS by default; FastFeed explicitly pins 1.33.0. Native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI pending |
 | JS minification | terser 5.51.4 | Vite 8 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
+| esbuild | 0.28.2 | Dev optional peer | Pinned above Vite 8's optional peer range to avoid npm resolving the vulnerable 0.27.x/0.28.0 versions. Not selected as the production minifier. MIT. | Installed |
 | PostCSS | 8.5.34 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
 | Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
 | Sitemap | @astrojs/sitemap 3.7.7 | Version from Astro 7.4.14 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
@@ -43,7 +44,7 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 - Do not install a second Vite version.
 - PostCSS PurgeCSS is the selector-removal stage; Lightning CSS is the final CSS minifier. Keep Vite's experimental full Lightning CSS transformer disabled while PostCSS is in use.
 - Vite 8 defaults to Lightning CSS for CSS minification; FastFeed pins the same version explicitly. Do not also run cssnano or a second CSS minifier.
-- Vite 8 defaults to Oxc JS minification; FastFeed selects Terser 5.51.4 as an optional peer to prioritize compressed output size. It is build-only and does not add visitor JavaScript. No JS bytes are saved on a page that emits no JS.
+- Vite 8 defaults to Oxc JS minification; FastFeed selects Terser 5.51.4 to prioritize compressed output size and pins esbuild 0.28.2 only to satisfy the optional peer safely. It is build-only and does not add visitor JavaScript. No JS bytes are saved on a page that emits no JS.
 - PurgeCSS cannot reliably infer arbitrary runtime/CMS-generated classes. Maintain a safelist and regression fixtures; never merge a purge change based only on smaller CSS.
 - Sharp has native platform binaries. Verify both the CI Linux image and Docker build image; do not assume macOS success proves Linux compatibility.
 - @astrojs/sitemap must receive the real canonical origin. It is disabled until SITE_URL is set.
