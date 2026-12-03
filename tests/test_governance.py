@@ -38,6 +38,7 @@ class CommitMessageTests(unittest.TestCase):
             "fix: preserve empty metadata",
             "test(api-client): cover malformed payloads",
             "revert(feed): revert cursor pagination",
+            "feat(api): add HTTP response caching",
         ):
             with self.subTest(message=message):
                 self.assertEqual(commit_errors(message), [])
