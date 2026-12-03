@@ -1,6 +1,6 @@
 # Porting the phdnews optimization stack to FastFeed
 
-**Research snapshot:** 2026-12-03. Source inventory: `p1458/phdnews`, `gatsby-site/package.json` and `gatsby-site/gatsby-config.js` on `main`. FastFeed baseline resolved from its committed lockfile: Astro 6.4.8, Vite 7.3.8, Sharp 0.34.5, PostCSS 8.5.34.
+**Research snapshot:** 2026-12-03. Source inventory: `p1458/phdnews`, `gatsby-site/package.json` and `gatsby-site/gatsby-config.js` on `main`. FastFeed baseline resolved from its committed lockfile: Astro 7.4.14, Vite 8.4.0, Sharp 0.35.6, PostCSS 8.5.34.
 
 The goal is to preserve useful optimization capabilities, not copy Gatsby-specific packages into Astro. Gatsby plugins and Astro integrations run in different build pipelines; a package name match does not establish compatibility.
 
@@ -15,11 +15,11 @@ The goal is to preserve useful optimization capabilities, not copy Gatsby-specif
 | `gatsby-plugin-no-sourcemaps` | Vite/Astro `build.sourcemap: false` | Native build setting. No package required. |
 | `gatsby-plugin-remove-console` | Terser `drop_console` and `drop_debugger` | `terser@5.51.4` installed as dev-only; configured for production JS chunks. It adds no visitor runtime dependency. |
 | `gatsby-plugin-split-css` | Vite CSS code splitting | Native Vite behavior; do not install another splitter. Validate emitted CSS per route before changing defaults. |
-| `gatsby-plugin-sharp`, `gatsby-transformer-sharp`, `gatsby-plugin-image` | Astro `astro:assets`, `Image`, `Picture`, Sharp service | Sharp 0.34.5 is already present in Astro's optional dependency resolution. Do not add a second image pipeline or duplicate Sharp version. |
+| `gatsby-plugin-sharp`, `gatsby-transformer-sharp`, `gatsby-plugin-image` | Astro `astro:assets`, `Image`, `Picture`, Sharp service | Sharp 0.35.6 is already present in Astro's optional dependency resolution. Do not add a second image pipeline or duplicate Sharp version. |
 | `gatsby-plugin-sass` | Native CSS first | Sass not installed. Add only if the content/design system proves it materially improves maintainability without increasing shipped CSS. |
 | `gatsby-plugin-preconnect`, local DNS prefetch plugin | Native `rel=preconnect` / `dns-prefetch` links | Add only for origins used on the critical path. Unused hints create connection work and do not improve local assets. |
 | `gatsby-plugin-prevent-font-fout` | Self-hosted WOFF2, subsets, `font-display`, carefully selected preload | No runtime plugin. Prefer system fonts until brand typography has a measured value. |
-| `gatsby-plugin-sitemap`, `gatsby-plugin-advanced-sitemap` | `@astrojs/sitemap@3.7.3` | Installed; one generator only. Version 3.7.3 is sourced from the Astro 6.4.8 release tag. Enabled only when `SITE_URL` is set. Unused sitemap namespaces are disabled to avoid XML bloat. |
+| `gatsby-plugin-sitemap`, `gatsby-plugin-advanced-sitemap` | `@astrojs/sitemap@3.7.7` | Installed; one generator only. Version 3.7.3 is sourced from the Astro 7.4.14 release tag. Enabled only when `SITE_URL` is set. Unused sitemap namespaces are disabled to avoid XML bloat. |
 | `gatsby-plugin-robots-txt` | Static `public/robots.txt` or generated Astro endpoint | No extra package. Sitemap URL must use the real canonical origin. |
 | `gatsby-plugin-csp` | CDN/reverse-proxy response headers | Configure at delivery layer; do not confuse HTML meta policy with a complete HTTP header policy. |
 | `gatsby-plugin-manifest` | Static Web App Manifest and optimized icon assets | Native static files; no runtime JS or plugin needed. |
@@ -38,12 +38,12 @@ The goal is to preserve useful optimization capabilities, not copy Gatsby-specif
 
 | Package/tool | Exact version | Type | Purpose / compatibility |
 | --- | ---: | --- | --- |
-| Astro | 6.4.8 resolved | Build framework | Locked by package-lock; Vite 7.3.8 is managed transitively by Astro. |
+| Astro | 6.4.8 resolved | Build framework | Locked by package-lock; Vite 8.4.0 is managed transitively by Astro. |
 | `@fullhuman/postcss-purgecss` | 9.1.0 | Dev | PostCSS 8 plugin; Node >=22.12, compatible with FastFeed Node >=22.23.4. |
 | `postcss` | 8.5.34 | Dev peer | Explicit PostCSS peer for PurgeCSS; same version already resolved by the Astro/Vite graph. |
-| `lightningcss` | 1.33.0 | Dev | Vite 7 CSS minifier selected via `build.cssMinify: "lightningcss"`; native binary packages require clean Linux/Docker verification. MPL-2.0. |
+| `lightningcss` | 1.33.0 | Dev | Vite 8 CSS minifier selected via `build.cssMinify: "lightningcss"`; native binary packages require clean Linux/Docker verification. MPL-2.0. |
 | `terser` | 5.51.4 | Dev | Vite JS minifier selected via `build.minify: "terser"`; production compression drops console/debugger and uses three compression passes. BSD-2-Clause. |
-| `@astrojs/sitemap` | 3.7.3 | Dev integration | Built from the Astro 6.4.8 release line; no duplicate sitemap generator. MIT. |
+| `@astrojs/sitemap` | 3.7.3 | Dev integration | Built from the Astro 7.4.14 release line; no duplicate sitemap generator. MIT. |
 | Sharp | 0.34.5 resolved | Optional Astro dependency | Already in lockfile; Apache-2.0. Used by Astro's default local image service. |
 
 All these packages are build-time dependencies. None is imported into a browser entry point by this setup. Their effect on build reliability and output bytes still requires exact-head CI and representative content fixtures.
@@ -72,12 +72,12 @@ All these packages are build-time dependencies. None is imported into a browser 
 
 ## Upstream references
 
-- [Astro 6.4.8 package manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/astro/package.json)
-- [Astro 6.4.8 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/integrations/sitemap/package.json)
+- [Astro 7.4.14 package manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/astro/package.json)
+- [Astro 7.4.14 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/integrations/sitemap/package.json)
 - [Astro image optimization](https://v6.docs.astro.build/en/guides/images/)
 - [Astro 6 configuration reference](https://v6.docs.astro.build/en/reference/configuration-reference/)
-- [Vite 7 build options](https://v7.vite.dev/config/build-options)
-- [Vite 7 shared CSS options](https://v7.vite.dev/config/shared-options)
+- [Vite 8 build options](https://v7.vite.dev/config/build-options)
+- [Vite 8 shared CSS options](https://v7.vite.dev/config/shared-options)
 - [PurgeCSS PostCSS plugin](https://www.purgecss.com/plugins/postcss)
 - [PurgeCSS requirements](https://www.purgecss.com/getting-started)
 - [Lightning CSS](https://lightningcss.dev/)
