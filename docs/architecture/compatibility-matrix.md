@@ -1,43 +1,69 @@
 # Dependency and compatibility matrix
 
-**Research snapshot:** 2026-12-03. Revalidate upstream documentation and package metadata before each upgrade. This is a decision record, not a claim that every optional package is installed or runtime-tested.
+**Research snapshot:** 2026-12-03. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation lockfile resolves Astro 6.4.8 and Vite 7.3.8 on Node >=22.23.4.
 
 | Layer | Selected baseline | Compatibility / evidence | Status |
 | --- | --- | --- | --- |
-| Runtime | Node.js >=22.23.4 | Current Astro install guide lists 22.23.4 or higher and excludes odd-numbered Node releases. | Selected |
-| Framework | Astro 6.x | Current official docs are on Astro 6; Astro integrates its Vite pipeline. | Selected; clean CI build pending |
-| Bundler | Astro-managed Vite | Avoid a separately installed Vite unless an integration requires it. | Selected |
-| Language | TypeScript strictest preset | Astro docs recommend strict/strictest TS config. | Selected |
-| Package manager | npm (bootstrap) | Ships with supported Node; no global package-manager install needed. | Selected provisionally |
-| Lockfile | package-lock.json | Must be committed and used with `npm ci` before reproducible release. | Open: Issue #14 |
-| Sitemap | `@astrojs/sitemap` | Official integration; requires canonical `site` origin. | Deferred until domain configured |
-| Images | Astro assets / built-in image pipeline | Native asset imports and Astro image tooling avoid parallel processing stacks. | Evaluate with content fixtures |
-| CSS | Native CSS + Astro/Vite defaults | No CSS framework/minifier dependency in baseline. | Selected |
-| UI islands | None | Add official `@astrojs/preact` or another renderer only for a demonstrated interactive island. | Deferred |
-| Analytics | None | First-party/field measurement strategy before any third-party script. | Deferred |
-| Browser testing | Playwright | Evaluate in Issue #6; browser test tooling remains dev-only. | Planned |
-| Performance audit | Lighthouse CI | Evaluate stable production-build checks and budgets in Issue #6. | Planned |
+| Runtime | Node.js >=22.23.4 | Satisfies Astro 6.4.8 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
+| Framework | Astro 6.4.8 locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
+| Bundler | Vite 7.3.8 locked | Astro-managed; do not install/pin a second Vite. | Selected |
+| Language | TypeScript strictest preset | Astro strictest config; no browser runtime cost. | Selected |
+| Package manager | npm | Lockfile is committed; CI must use npm ci after lockfile workflow completes. | Selected |
+| HTML whitespace compression | Astro compressHTML | Native transform; no second HTML minifier installed. | Selected |
+| CSS unused-selector removal | @fullhuman/postcss-purgecss 9.1.0 | PostCSS 8 plugin, Node >=22.12; dev-only. Dynamic classes and Astro scope selectors are protected/tested. | Installed; production build gate pending |
+| CSS minification | lightningcss 1.33.0 | Vite 7 supports build.cssMinify=lightningcss; native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI pending |
+| JS minification | terser 5.51.4 | Vite 7 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
+| PostCSS | 8.5.34 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
+| Image service | Astro Image/Picture + Sharp 0.34.5 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
+| Sitemap | @astrojs/sitemap 3.7.3 | Version from Astro 6.4.8 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
+| UI islands | None | Add official @astrojs/preact only for a proven interactive requirement. | Deferred |
+| Analytics | None | CrUX/Search Console field data first; no third-party JS by default. | Excluded |
+| Browser testing | Playwright | Dev-only; install after route/content fixtures exist. | Planned |
+| Performance audit | Lighthouse CI | Dev-only; collect repeated production-build samples before blocking score gates. | Planned |
+| Delivery compression | Brotli/Gzip at CDN or server | Separate from build minification; verify actual Content-Encoding and cache headers. | Docker gzip configured; Brotli/CDN verification pending |
 | Deployment | Static host/CDN | No server adapter required for current static output. | Selected |
+
+## phdnews optimization capability mapping
+
+The full 23-plugin inventory and Astro equivalents are documented in [phdnews optimization port](phdnews-optimization-port.md). Key decisions:
+
+- Gatsby PurgeCSS -> PostCSS PurgeCSS.
+- Gatsby minify HTML -> Astro compressHTML.
+- Gatsby remove console -> Terser drop_console/drop_debugger.
+- Gatsby no sourcemaps -> build.sourcemap=false.
+- Gatsby split CSS -> Vite CSS code splitting.
+- Gatsby Sharp/image plugins -> Astro image service using already-resolved Sharp.
+- Gatsby sitemap + advanced sitemap -> one official @astrojs/sitemap integration.
+- Gatsby preconnect/DNS and font FOUT plugins -> native markup/CSS, only when measured.
+- Gatsby class-name plugins -> no global rename; CSS Modules shortening remains a separate experiment.
 
 ## Compatibility and conflict notes
 
-- Astro integrations are configured through the `integrations` array; prefer integrations maintained by Astro for core framework capabilities.
-- Do not install a second Vite version alongside Astro's managed Vite unless peer-dependency constraints require it.
-- A UI renderer is not free: it increases dependency surface and may emit browser JavaScript. Keep Astro-native components as the default.
-- `@astrojs/sitemap` is useful but should be configured only after the canonical public origin is known; do not generate sitemap URLs against a fake domain.
-- Partytown is only a possible containment tool for unavoidable third-party scripts. Removing scripts is preferred.
-- Sharp should not be added as a direct dependency until the actual image service, target platform, and build/runtime compatibility are established.
-- Compression at the HTTP delivery layer (Brotli/Gzip) is separate from build-time minification; configure it once at the CDN/static host and verify response headers.
+- Astro integrations use the Astro integration API. Prefer official integrations and check the package version against the exact Astro release line.
+- Do not install a second Vite version.
+- PostCSS PurgeCSS is the selector-removal stage; Lightning CSS is the final CSS minifier. Keep Vite's experimental full Lightning CSS transformer disabled while PostCSS is in use.
+- Vite 7 defaults to esbuild for CSS minification. FastFeed explicitly selects Lightning CSS for comparison. Do not also run cssnano or a second CSS minifier.
+- Vite 7 supports Terser as an optional JS minifier. It is build-only and does not add visitor JavaScript. No JS bytes are saved on a page that emits no JS.
+- PurgeCSS cannot reliably infer arbitrary runtime/CMS-generated classes. Maintain a safelist and regression fixtures; never merge a purge change based only on smaller CSS.
+- Sharp has native platform binaries. Verify both the CI Linux image and Docker build image; do not assume macOS success proves Linux compatibility.
+- @astrojs/sitemap must receive the real canonical origin. It is disabled until SITE_URL is set.
+- Compression at the HTTP delivery layer (Brotli/Gzip) is separate from build-time minification.
+- Do not stack HTML minifiers. Astro compressHTML is the selected baseline; html-minifier-terser is only a comparison candidate pending maintenance and semantic-safety review.
 
 ## Primary sources
 
-- [Astro installation and runtime prerequisites](https://docs.astro.build/en/install-and-setup/)
-- [Astro integrations guide](https://docs.astro.build/en/guides/integrations/)
-- [Astro imports and static asset handling](https://docs.astro.build/en/guides/imports/)
-- [Astro image optimization guide](https://docs.astro.build/en/guides/images/)
-- [Astro configuration reference](https://docs.astro.build/en/reference/configuration-reference/)
-- [Google Core Web Vitals](https://web.dev/articles/vitals)
+- [Astro 6.4.8 package manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/astro/package.json)
+- [Astro 6.4.8 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/integrations/sitemap/package.json)
+- [Astro 6 image optimization](https://v6.docs.astro.build/en/guides/images/)
+- [Astro 6 configuration reference](https://v6.docs.astro.build/en/reference/configuration-reference/)
+- [Vite 7 build options](https://v7.vite.dev/config/build-options)
+- [Vite 7 shared options](https://v7.vite.dev/config/shared-options)
+- [PurgeCSS PostCSS plugin](https://www.purgecss.com/plugins/postcss)
+- [PurgeCSS requirements](https://www.purgecss.com/getting-started)
+- [Lightning CSS](https://lightningcss.dev/)
+- [Terser](https://terser.org/)
+- [Astro sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/)
 
 ## Validation still required
 
-The matrix does not assert transitive peer compatibility from documentation alone. CI must resolve the actual dependency graph and build it. Before a production dependency is accepted, inspect its current package metadata, peer ranges, advisories, and license; then run a clean install and production build on the supported Node version.
+The package lock proves resolution, not behavior. Require clean npm ci, unit tests, production Astro build, Docker build, and CSS/HTML/image output measurements on the exact PR head. Review transitive licenses and advisories on each dependency update.
