@@ -1,0 +1,56 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import check_performance_budgets as budgets
+
+
+class PerformanceBudgetTests(unittest.TestCase):
+    def test_collect_counts_inline_and_external_css(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dist = Path(directory)
+            (dist / "index.html").write_text(
+                '<html><head><style>.x { color: red }</style></head><body></body></html>',
+                encoding="utf-8",
+            )
+            (dist / "site.css").write_text(".y { display: block }", encoding="utf-8")
+            with patch.object(budgets, "DIST", dist):
+                result = budgets.collect()
+            self.assertGreater(result["html_gzip_bytes"], 0)
+            self.assertGreater(result["css_gzip_bytes"], 0)
+            self.assertEqual(result["first_party_js_bytes"], 0)
+
+    def test_collect_counts_image_and_font_assets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dist = Path(directory)
+            (dist / "index.html").write_text("<html></html>", encoding="utf-8")
+            (dist / "hero.webp").write_bytes(b"image-bytes")
+            (dist / "font.woff2").write_bytes(b"font-bytes")
+            with patch.object(budgets, "DIST", dist):
+                result = budgets.collect()
+            self.assertEqual(result["image_assets_bytes"], len(b"image-bytes"))
+            self.assertEqual(result["font_bytes"], len(b"font-bytes"))
+
+    def test_collect_counts_client_javascript(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dist = Path(directory)
+            (dist / "index.html").write_text("<html></html>", encoding="utf-8")
+            (dist / "client.js").write_text("console.log('client')", encoding="utf-8")
+            with patch.object(budgets, "DIST", dist):
+                result = budgets.collect()
+            self.assertGreater(result["first_party_js_bytes"], 0)
+
+    def test_missing_dist_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "dist"
+            with patch.object(budgets, "DIST", missing):
+                with self.assertRaises(FileNotFoundError):
+                    budgets.collect()
+
+
+if __name__ == "__main__":
+    unittest.main()
