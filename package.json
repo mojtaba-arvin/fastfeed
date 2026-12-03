@@ -17,10 +17,10 @@
     "measure:assets": "node scripts/measure_static_assets.mjs dist"
   },
   "dependencies": {
-    "astro": "^6.0.0"
+    "astro": "7.4.14"
   },
   "devDependencies": {
-    "@astrojs/sitemap": "3.7.3",
+    "@astrojs/sitemap": "3.7.7",
     "@fullhuman/postcss-purgecss": "9.1.0",
     "lightningcss": "1.33.0",
     "postcss": "8.5.34",
