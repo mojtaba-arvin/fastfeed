@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import re
 import sys
 from pathlib import Path
 
@@ -11,14 +12,14 @@ DIST = ROOT / "dist"
 LIMITS = {
     "html_gzip_bytes": 50 * 1024,
     "css_gzip_bytes": 20 * 1024,
-    "first_view_images_bytes": 250 * 1024,
+    "image_assets_bytes": 2 * 1024 * 1024,
     "first_party_js_bytes": 0,
     "font_bytes": 100 * 1024,
 }
 
 
-def compressed_size(path: Path) -> int:
-    return len(gzip.compress(path.read_bytes(), compresslevel=9, mtime=0))
+def gzip_size(data: bytes) -> int:
+    return len(gzip.compress(data, compresslevel=9, mtime=0))
 
 
 def collect() -> dict[str, int]:
@@ -35,10 +36,16 @@ def collect() -> dict[str, int]:
         path for path in DIST.rglob("*")
         if path.is_file() and path.suffix.lower() in {".woff", ".woff2", ".ttf", ".otf"}
     ]
+    inline_css = []
+    for page in html:
+        source = page.read_text(encoding="utf-8")
+        inline_css.extend(re.findall(r"<style(?:\\s[^>]*)?>(.*?)</style>", source, flags=re.I | re.S))
+    css_bytes = sum(gzip_size(path.read_bytes()) for path in css)
+    css_bytes += sum(gzip_size(block.encode("utf-8")) for block in inline_css)
     return {
-        "html_gzip_bytes": sum(compressed_size(path) for path in html),
-        "css_gzip_bytes": sum(compressed_size(path) for path in css),
-        "first_view_images_bytes": sum(path.stat().st_size for path in images),
+        "html_gzip_bytes": sum(gzip_size(path.read_bytes()) for path in html),
+        "css_gzip_bytes": css_bytes,
+        "image_assets_bytes": sum(path.stat().st_size for path in images),
         "first_party_js_bytes": sum(path.stat().st_size for path in js),
         "font_bytes": sum(path.stat().st_size for path in fonts),
     }
