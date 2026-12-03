@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import tempfile
 import sys
@@ -108,6 +109,42 @@ class CommitMessageTests(unittest.TestCase):
                 capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 2)
+
+    def test_subject_length_boundary(self):
+        self.assertEqual(commit_errors("feat: " + "a" * 94), [])
+        self.assertTrue(commit_errors("feat: " + "a" * 95))
+
+    def test_commit_msg_hook_in_disposable_repository(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scripts = root / "scripts"
+            hooks = root / ".githooks"
+            scripts.mkdir()
+            hooks.mkdir()
+            shutil.copy(ROOT / "scripts/check_commit_message.py", scripts / "check_commit_message.py")
+            hook = hooks / "commit-msg"
+            shutil.copy(ROOT / ".githooks/commit-msg", hook)
+            hook.chmod(0o755)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "Test User"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "core.hooksPath", str(hooks)], check=True)
+            tracked = root / "sample.txt"
+            tracked.write_text("first", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "sample.txt"], check=True)
+            good = subprocess.run(
+                ["git", "-C", str(root), "commit", "-m", "feat: add sample file"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(good.returncode, 0, good.stderr)
+            tracked.write_text("second", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "sample.txt"], check=True)
+            bad = subprocess.run(
+                ["git", "-C", str(root), "commit", "-m", "WIP"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("Invalid commit message", bad.stderr)
 
     def test_cli_exit_codes(self):
         good = subprocess.run(
