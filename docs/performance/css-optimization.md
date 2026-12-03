@@ -44,4 +44,6 @@ Do not claim improvement based on minified file size alone. Compressed transfer 
 
 ## Class-name shortening
 
+**Measured starter-page result:** replacing the readable CSS Module identifiers `wordmark` and `eyebrow` with `a` and `b` reduced the same HTML fixture from 2,951 to 2,925 raw bytes, 1,479 to 1,468 gzip bytes, and 1,097 to 1,085 Brotli bytes (26 / 11 / 12 bytes saved). Both variants were compressed with the same Node zlib settings. This confirms a small positive transfer saving, not a 1 KB reduction; the benefit may grow with more module classes and routes, but must be measured after caching.
+
 The Gatsby plugin that shortened CSS class names has no safe global Astro drop-in. Class names may be referenced in markup, JS, remote CMS content, and CSS. Global renaming can break those contracts. CSS Modules can generate scoped names for isolated module imports, but their savings must be measured after Brotli because repeated long names compress well. Keep this as an experiment, not a project-wide default.
