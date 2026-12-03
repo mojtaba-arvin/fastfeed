@@ -23,7 +23,7 @@ Open `http://localhost:8080`.
 
 ## Reproducibility status
 
-The Docker build currently uses `npm install` because the repository does not yet contain a committed npm lockfile. This is a bootstrap limitation, not the desired final state. Issue #14 tracks generating `package-lock.json`, switching all installs to `npm ci`, pinning the toolchain, and verifying repeatable clean builds. Do not treat the current image as a reproducible release artifact until that issue is complete.
+The Docker build uses `npm ci` from the committed `package-lock.json`. The build context must include both `package.json` and `package-lock.json`; do not fall back to `npm install` when the lockfile is absent. The Docker PR depends on the Astro foundation PR that introduces the manifest and lockfile. CI must verify the exact merged base before this deployment PR can be accepted.
 
 ## Production deployment
 
