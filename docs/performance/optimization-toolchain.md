@@ -13,6 +13,7 @@ The starter route baseline measured by the CI runner is 2,951 raw HTML bytes, 1,
 | PostCSS | 8.5.34 | PurgeCSS plugin host |
 | Lightning CSS | 1.33.0 | CSS minification |
 | Terser | 5.51.4 | JS minification with three compression passes |
+| @lhci/cli | 0.16.1 | Local mobile Lighthouse CI, three runs, filesystem reports; dev-only |
 | esbuild | 0.28.2 | Patched Vite optional peer; not selected as the minifier |
 | Sharp | 0.35.6 resolved | Astro image service native dependency |
 
@@ -24,7 +25,8 @@ The starter route baseline measured by the CI runner is 2,951 raw HTML bytes, 1,
 4. Terser minifies any emitted browser JavaScript and drops console/debugger calls.
 5. Astro compresses HTML.
 6. The output measurement script reports raw, gzip and Brotli sizes.
-7. CDN or Nginx applies HTTP content encoding and caching.
+7. Lighthouse CI audits the production dist on mobile and saves reports locally.
+8. CDN or Nginx applies HTTP content encoding and caching.
 
 The full compatibility and security record is in [the dependency matrix](../architecture/compatibility-matrix.md) and [the phdnews porting study](../architecture/phdnews-optimization-port.md).
 
