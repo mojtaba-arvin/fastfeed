@@ -1,0 +1,34 @@
+# Local Lighthouse CI
+
+FastFeed uses `@lhci/cli@0.16.1` as a development-only tool. It is not imported by the website and adds no visitor JavaScript.
+
+## Run locally
+
+Run `npm ci`, then `npm run build`, then `npm run lhci`.
+
+A compatible Chrome/Chromium installation is required. GitHub Actions verifies the runner's `google-chrome` binary before collecting reports.
+
+## CI configuration
+
+- Audits the production `dist/` directory, never the Astro dev server.
+- Runs three mobile samples using simulated throttling.
+- Saves Lighthouse HTML and JSON reports under `.lighthouseci/reports/`.
+- Uses the filesystem upload target. No public report hosting, LHCI server, API key, GitHub App, or paid service is required.
+- Uploads reports as a workflow artifact.
+- Initial thresholds are warnings, not blocking failures. Calibrate them after repeated runs and representative content routes.
+
+## Initial assertions
+
+- Performance, accessibility, best-practices and SEO category scores: warning below 0.95.
+- LCP: warning above 1.8 s.
+- CLS: warning above 0.05.
+- TBT: warning above 100 ms.
+- FCP: warning above 1.5 s.
+- Speed Index: warning above 2.0 s.
+- Total byte weight: warning above 500 KB.
+
+These are initial lab thresholds, not field Core Web Vitals. TBT is not INP. Field LCP/INP/CLS must be evaluated separately from CrUX and Search Console at the 75th percentile on mobile and desktop.
+
+## Privacy and reproducibility
+
+The filesystem target keeps reports within the CI workspace; only the configured workflow artifact is retained. Do not upload private preview content or authenticated pages. Keep the Lighthouse and Chrome versions, commit SHA, route, device profile, and report files together when comparing runs.
