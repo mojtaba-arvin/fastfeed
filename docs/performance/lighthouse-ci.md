@@ -6,13 +6,13 @@ FastFeed uses `@lhci/cli@0.16.1` as a development-only tool. It is not imported 
 
 Run `npm ci`, then `npm run build`, then `npm run lhci`.
 
-A compatible Chrome/Chromium installation is required. GitHub Actions verifies the runner's `google-chrome` binary before collecting reports.
+A compatible Chrome/Chromium installation is required. The default configuration uses Lighthouse's mobile preset; the desktop configuration explicitly uses the desktop preset. GitHub Actions verifies the runner's `google-chrome` binary before collecting reports.
 
 ## CI configuration
 
 - Audits the production `dist/` directory, never the Astro dev server.
-- Runs three mobile samples using simulated throttling.
-- Saves Lighthouse HTML and JSON reports under `.lighthouseci/reports/`.
+- Runs three mobile samples and three desktop samples using simulated throttling.
+- Saves mobile Lighthouse HTML and JSON reports under `.lighthouseci/reports/` and desktop reports under `.lighthouseci/desktop-reports/`.
 - Uses the filesystem upload target. No public report hosting, LHCI server, API key, GitHub App, or paid service is required.
 - Uploads reports as a workflow artifact.
 - Accessibility, best-practices, SEO, and browser console errors are blocking assertions; performance score and numeric timing/byte budgets begin as warnings until repeated runs establish variance.
