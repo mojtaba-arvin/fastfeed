@@ -5,8 +5,8 @@
 | Layer | Selected baseline | Compatibility / evidence | Status |
 | --- | --- | --- | --- |
 | Runtime | Node.js >=22.23.4 | Satisfies Astro 6.4.8 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
-| Framework | Astro 6.4.8 locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
-| Bundler | Vite 7.3.8 locked | Astro-managed; do not install/pin a second Vite. | Selected |
+| Framework | Astro 7.4.14 pinned and locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
+| Bundler | Vite 8.4.0 resolved by Astro 7.4.14 | Astro-managed; do not install/pin a second Vite. | Selected |
 | Language | TypeScript strictest preset | Astro strictest config; no browser runtime cost. | Selected |
 | Package manager | npm | Lockfile is committed; CI must use npm ci after lockfile workflow completes. | Selected |
 | HTML whitespace compression | Astro compressHTML | Native transform; no second HTML minifier installed. | Selected |
@@ -14,8 +14,8 @@
 | CSS minification | lightningcss 1.33.0 | Vite 7 supports build.cssMinify=lightningcss; native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI pending |
 | JS minification | terser 5.51.4 | Vite 7 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
 | PostCSS | 8.5.34 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
-| Image service | Astro Image/Picture + Sharp 0.34.5 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
-| Sitemap | @astrojs/sitemap 3.7.3 | Version from Astro 6.4.8 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
+| Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
+| Sitemap | @astrojs/sitemap 3.7.7 | Version from Astro 6.4.8 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
 | UI islands | None | Add official @astrojs/preact only for a proven interactive requirement. | Deferred |
 | Analytics | None | CrUX/Search Console field data first; no third-party JS by default. | Excluded |
 | Browser testing | Playwright | Dev-only; install after route/content fixtures exist. | Planned |
@@ -43,7 +43,7 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 - Do not install a second Vite version.
 - PostCSS PurgeCSS is the selector-removal stage; Lightning CSS is the final CSS minifier. Keep Vite's experimental full Lightning CSS transformer disabled while PostCSS is in use.
 - Vite 7 defaults to esbuild for CSS minification. FastFeed explicitly selects Lightning CSS for comparison. Do not also run cssnano or a second CSS minifier.
-- Vite 7 supports Terser as an optional JS minifier. It is build-only and does not add visitor JavaScript. No JS bytes are saved on a page that emits no JS.
+- Vite 8 defaults to Oxc JS minification; FastFeed selects Terser 5.51.4 as an optional peer to prioritize compressed output size. It is build-only and does not add visitor JavaScript. No JS bytes are saved on a page that emits no JS.
 - PurgeCSS cannot reliably infer arbitrary runtime/CMS-generated classes. Maintain a safelist and regression fixtures; never merge a purge change based only on smaller CSS.
 - Sharp has native platform binaries. Verify both the CI Linux image and Docker build image; do not assume macOS success proves Linux compatibility.
 - @astrojs/sitemap must receive the real canonical origin. It is disabled until SITE_URL is set.
@@ -52,12 +52,12 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 
 ## Primary sources
 
-- [Astro 6.4.8 package manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/astro/package.json)
-- [Astro 6.4.8 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/integrations/sitemap/package.json)
+- [Astro 7.4.14 package manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/astro/package.json)
+- [Astro 7.4.14 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/integrations/sitemap/package.json)
 - [Astro 6 image optimization](https://v6.docs.astro.build/en/guides/images/)
 - [Astro 6 configuration reference](https://v6.docs.astro.build/en/reference/configuration-reference/)
-- [Vite 7 build options](https://v7.vite.dev/config/build-options)
-- [Vite 7 shared options](https://v7.vite.dev/config/shared-options)
+- [Vite 8 build options](https://v7.vite.dev/config/build-options)
+- [Vite 8 shared options](https://v7.vite.dev/config/shared-options)
 - [PurgeCSS PostCSS plugin](https://www.purgecss.com/plugins/postcss)
 - [PurgeCSS requirements](https://www.purgecss.com/getting-started)
 - [Lightning CSS](https://lightningcss.dev/)
