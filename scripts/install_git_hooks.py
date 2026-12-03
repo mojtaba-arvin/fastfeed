@@ -17,6 +17,8 @@ def main() -> int:
     if result.returncode:
         print("Run this installer from a Git working tree.", file=sys.stderr)
         return 1
+    hook = HOOKS / "commit-msg"
+    hook.chmod(0o755)
     subprocess.run(
         ["git", "-C", str(ROOT), "config", "core.hooksPath", str(HOOKS)],
         check=True,
