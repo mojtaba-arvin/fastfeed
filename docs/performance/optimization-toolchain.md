@@ -13,6 +13,7 @@ The starter route baseline measured by the CI runner is 2,951 raw HTML bytes, 1,
 | PostCSS | 8.5.34 | PurgeCSS plugin host |
 | Lightning CSS | 1.33.0 | CSS minification |
 | Terser | 5.51.4 | JS minification with three compression passes |
+| mini-css-class-name | 0.16.0 | Production CSS Module class-name shortening; zero runtime dependencies |
 | @lhci/cli | 0.16.1 | Local mobile Lighthouse CI, three runs, filesystem reports; dev-only |
 | esbuild | 0.28.2 | Patched Vite optional peer; not selected as the minifier |
 | Sharp | 0.35.6 resolved | Astro image service native dependency |
