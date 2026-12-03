@@ -29,8 +29,9 @@ def validate(message: str) -> list[str]:
     summary = match.group("summary")
     if summary.endswith("."):
         errors.append("subject must not end with a period")
-    if summary.lower() != summary:
-        errors.append("summary must be lowercase (standard acronyms may be documented in prose only)")
+    normalized_summary = re.sub(r"\\b(?:API|HTTP|CLI|URL|JSON|SQL|ID)\\b", "acronym", summary)
+    if normalized_summary.lower() != normalized_summary:
+        errors.append("summary must be lowercase except standard uppercase acronyms (API, HTTP, CLI, URL, JSON, SQL, ID)")
     if summary.strip().lower() in VAGUE:
         errors.append("summary is too vague")
     footer_lines = [line for line in lines[1:] if line.startswith("BREAKING CHANGE:")]
