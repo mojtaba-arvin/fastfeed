@@ -1,21 +1,21 @@
 # Dependency and compatibility matrix
 
-**Research snapshot:** 2026-12-03. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation lockfile resolves Astro 6.4.8 and Vite 7.3.8 on Node >=22.23.4.
+**Research snapshot:** 2026-12-03. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation package manifest pins Astro 7.4.14; its managed Vite dependency resolves to 8.4.0. Sharp resolves to 0.35.6 on Node >=22.23.4.
 
 | Layer | Selected baseline | Compatibility / evidence | Status |
 | --- | --- | --- | --- |
-| Runtime | Node.js >=22.23.4 | Satisfies Astro 6.4.8 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
+| Runtime | Node.js >=22.23.4 | Satisfies Astro 7.4.14 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
 | Framework | Astro 7.4.14 pinned and locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
 | Bundler | Vite 8.4.0 resolved by Astro 7.4.14 | Astro-managed; do not install/pin a second Vite. | Selected |
 | Language | TypeScript strictest preset | Astro strictest config; no browser runtime cost. | Selected |
 | Package manager | npm | Lockfile is committed; CI must use npm ci after lockfile workflow completes. | Selected |
 | HTML whitespace compression | Astro compressHTML | Native transform; no second HTML minifier installed. | Selected |
 | CSS unused-selector removal | @fullhuman/postcss-purgecss 9.1.0 | PostCSS 8 plugin, Node >=22.12; dev-only. Dynamic classes and Astro scope selectors are protected/tested. | Installed; production build gate pending |
-| CSS minification | lightningcss 1.33.0 | Vite 7 supports build.cssMinify=lightningcss; native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI pending |
-| JS minification | terser 5.51.4 | Vite 7 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
+| CSS minification | lightningcss 1.33.0 | Vite 8 uses Lightning CSS by default; FastFeed explicitly pins 1.33.0. Native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI pending |
+| JS minification | terser 5.51.4 | Vite 8 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
 | PostCSS | 8.5.34 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
 | Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
-| Sitemap | @astrojs/sitemap 3.7.7 | Version from Astro 6.4.8 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
+| Sitemap | @astrojs/sitemap 3.7.7 | Version from Astro 7.4.14 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
 | UI islands | None | Add official @astrojs/preact only for a proven interactive requirement. | Deferred |
 | Analytics | None | CrUX/Search Console field data first; no third-party JS by default. | Excluded |
 | Browser testing | Playwright | Dev-only; install after route/content fixtures exist. | Planned |
@@ -42,7 +42,7 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 - Astro integrations use the Astro integration API. Prefer official integrations and check the package version against the exact Astro release line.
 - Do not install a second Vite version.
 - PostCSS PurgeCSS is the selector-removal stage; Lightning CSS is the final CSS minifier. Keep Vite's experimental full Lightning CSS transformer disabled while PostCSS is in use.
-- Vite 7 defaults to esbuild for CSS minification. FastFeed explicitly selects Lightning CSS for comparison. Do not also run cssnano or a second CSS minifier.
+- Vite 8 defaults to Lightning CSS for CSS minification; FastFeed pins the same version explicitly. Do not also run cssnano or a second CSS minifier.
 - Vite 8 defaults to Oxc JS minification; FastFeed selects Terser 5.51.4 as an optional peer to prioritize compressed output size. It is build-only and does not add visitor JavaScript. No JS bytes are saved on a page that emits no JS.
 - PurgeCSS cannot reliably infer arbitrary runtime/CMS-generated classes. Maintain a safelist and regression fixtures; never merge a purge change based only on smaller CSS.
 - Sharp has native platform binaries. Verify both the CI Linux image and Docker build image; do not assume macOS success proves Linux compatibility.
@@ -52,12 +52,12 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 
 ## Primary sources
 
-- [Astro 7.4.14 package manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/astro/package.json)
-- [Astro 7.4.14 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@6.4.8/packages/integrations/sitemap/package.json)
-- [Astro 6 image optimization](https://v6.docs.astro.build/en/guides/images/)
-- [Astro 6 configuration reference](https://v6.docs.astro.build/en/reference/configuration-reference/)
-- [Vite 8 build options](https://v7.vite.dev/config/build-options)
-- [Vite 8 shared options](https://v7.vite.dev/config/shared-options)
+- [Astro 7.4.14 package manifest](https://github.com/withastro/astro/blob/astro@7.4.14/packages/astro/package.json)
+- [Astro 7.4.14 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@7.4.14/packages/integrations/sitemap/package.json)
+- [Astro 7 image optimization](https://docs.astro.build/en/guides/images/)
+- [Astro 7 configuration reference](https://docs.astro.build/en/reference/configuration-reference/)
+- [Vite 8 build options](https://v8.vite.dev/config/build-options)
+- [Vite 8 shared options](https://v8.vite.dev/config/shared-options)
 - [PurgeCSS PostCSS plugin](https://www.purgecss.com/plugins/postcss)
 - [PurgeCSS requirements](https://www.purgecss.com/getting-started)
 - [Lightning CSS](https://lightningcss.dev/)
