@@ -16,11 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
-      - name: Audit production dependencies
+      - name: Audit the complete dependency graph
         if: hashFiles('package.json') != ''
         run: |
-          npm install --no-audit --no-fund
-          npm audit --omit=dev --audit-level=high
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=high
       - name: Explain deferred audit during foundation bootstrap
         if: hashFiles('package.json') == ''
         run: echo "Dependency audit is deferred until the Astro foundation manifest is present on the base branch."
