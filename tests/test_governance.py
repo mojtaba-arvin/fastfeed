@@ -21,6 +21,18 @@ class BranchNameTests(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 self.assertTrue(valid_branch(f"{prefix}/issue-42-add-feed-reader"))
 
+    def test_branch_cli_exit_codes(self):
+        good = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check_branch_name.py"), "feat/issue-42-add-feed-reader"],
+            capture_output=True, text=True,
+        )
+        bad = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check_branch_name.py"), "agent/issue-42-task"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(good.returncode, 0)
+        self.assertNotEqual(bad.returncode, 0)
+
     def test_invalid_names_are_rejected(self):
         invalid = (
             "master", "agent/issue-1-task", "feature/issue-1-task",
@@ -124,13 +136,18 @@ class CommitMessageTests(unittest.TestCase):
             scripts.mkdir()
             hooks.mkdir()
             shutil.copy(ROOT / "scripts/check_commit_message.py", scripts / "check_commit_message.py")
+            shutil.copy(ROOT / "scripts/install_git_hooks.py", scripts / "install_git_hooks.py")
             hook = hooks / "commit-msg"
             shutil.copy(ROOT / ".githooks/commit-msg", hook)
-            hook.chmod(0o755)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
             subprocess.run(["git", "-C", str(root), "config", "user.name", "Test User"], check=True)
             subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
-            subprocess.run(["git", "-C", str(root), "config", "core.hooksPath", str(hooks)], check=True)
+            installed = subprocess.run(
+                [sys.executable, str(scripts / "install_git_hooks.py")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(installed.returncode, 0, installed.stderr)
+            self.assertTrue(hook.stat().st_mode & 0o111)
             tracked = root / "sample.txt"
             tracked.write_text("first", encoding="utf-8")
             subprocess.run(["git", "-C", str(root), "add", "sample.txt"], check=True)
