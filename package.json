@@ -11,8 +11,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "npm run test:css-optimization",
-    "test:css-optimization": "node --test tests/css-optimization.test.mjs"
+    "test": "npm run test:css-optimization && npm run test:asset-measurement",
+    "test:css-optimization": "node --test tests/css-optimization.test.mjs",
+    "test:asset-measurement": "node --test tests/measure-static-assets.test.mjs",
+    "measure:assets": "node scripts/measure_static_assets.mjs dist"
   },
   "dependencies": {
     "astro": "^6.0.0"
