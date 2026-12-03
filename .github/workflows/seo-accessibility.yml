@@ -25,6 +25,8 @@ jobs:
           node-version: "22.23.4"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
       - name: Build production output
         run: npm run build
       - name: Audit generated HTML
