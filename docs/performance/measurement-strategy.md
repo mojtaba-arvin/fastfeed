@@ -10,7 +10,7 @@ FastFeed measures performance at three distinct layers. Never collapse them into
 
 ## Lab measurement
 
-The foundation installs `@lhci/cli@0.16.1` as a dev-only dependency. CI runs three mobile samples against the production `dist/` directory, stores HTML/JSON reports as workflow artifacts via the filesystem target, and uses warning-only initial assertions. This requires the GitHub-hosted runner's Chrome binary but no paid service, API key, public report upload, or visitor-side JavaScript.
+The foundation installs `@lhci/cli@0.16.1` as a dev-only dependency. CI runs three mobile samples against the production `dist/` directory, stores HTML/JSON reports as workflow artifacts via the filesystem target, and blocks console errors plus accessibility/SEO/best-practice regressions while timing/performance thresholds remain warnings. This requires the GitHub-hosted runner's Chrome binary but no paid service, API key, public report upload, or visitor-side JavaScript.
 
 Use Lighthouse CI against the production build, served locally in CI. Do not audit Astro's development server.
 
