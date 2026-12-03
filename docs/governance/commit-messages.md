@@ -31,7 +31,7 @@ Allowed types are exactly:
 - `chore`: maintenance not covered by a more specific type.
 - `revert`: revert a prior change.
 
-The scope is optional; when present it must be lowercase kebab-case. The summary must be specific, lowercase (standard uppercase acronyms are acceptable), action-oriented, and no longer than 100 characters for the complete subject. Do not use vague progress messages such as `updates`, `work`, `misc`, `fix stuff`, or `WIP`. Do not end the subject with a period.
+The scope is optional; when present it must be lowercase kebab-case. The summary must be specific, lowercase (standard uppercase acronyms (API, HTTP, CLI, URL, JSON, SQL, ID, PR, CI) are acceptable), action-oriented, and no longer than 100 characters for the complete subject. Do not use vague progress messages such as `updates`, `work`, `misc`, `fix stuff`, or `WIP`. Do not end the subject with a period.
 
 Imperative wording and meaningfulness are contributor/reviewer requirements; automation validates deterministic syntax rather than pretending to infer intent from arbitrary prose.
 
