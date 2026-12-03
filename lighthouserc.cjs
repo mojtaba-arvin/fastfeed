@@ -4,7 +4,6 @@ module.exports = {
       staticDistDir: "./dist",
       numberOfRuns: 3,
       settings: {
-        preset: "mobile",
         throttlingMethod: "simulate",
         onlyCategories: ["performance", "accessibility", "best-practices", "seo"]
       }
