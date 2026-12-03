@@ -68,4 +68,4 @@ Use supported even-numbered Node releases; current project minimum is Node >=22.
 
 ## Security and open-source maintenance
 
-Keep GitHub Actions permissions minimal, avoid write credentials in untrusted PR workflows, audit direct/transitive dependencies, document licenses, and publish an SBOM for releases. Vulnerability scanner output is a signal for triage, not proof of exploitability or safety.
+Pin GitHub Actions by full commit SHA, use Node 24-compatible action releases, keep workflow permissions minimal, avoid write credentials in untrusted PR workflows, audit direct/transitive dependencies, document licenses, and publish an SBOM for releases. Vulnerability scanner output is a signal for triage, not proof of exploitability or safety.
