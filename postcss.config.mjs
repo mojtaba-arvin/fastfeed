@@ -13,7 +13,7 @@ export default {
           safelist: {
             standard: [],
             deep: [],
-            greedy: []
+            greedy: [/data-astro-cid-/]
           }
         })
       ]
