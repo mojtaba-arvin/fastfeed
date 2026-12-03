@@ -10,7 +10,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "npm run test:css-optimization",
+    "test:css-optimization": "node --test tests/css-optimization.test.mjs"
   },
   "dependencies": {
     "astro": "^6.0.0"
