@@ -15,7 +15,8 @@
     "test:css-optimization": "node --test tests/css-optimization.test.mjs",
     "test:asset-measurement": "node --test tests/measure-static-assets.test.mjs",
     "measure:assets": "node scripts/measure_static_assets.mjs dist",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun",
+    "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.cjs"
   },
   "dependencies": {
     "astro": "7.4.14"
