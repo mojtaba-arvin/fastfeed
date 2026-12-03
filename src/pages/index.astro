@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/global.css";
+import brand from "../styles/brand.module.css";
 ---
 <BaseLayout
   title="FastFeed — fast by architecture"
@@ -8,12 +9,12 @@ import "../styles/global.css";
 >
   <main id="main" class="page-shell">
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="FastFeed home">FastFeed</a>
+      <a class={brand.wordmark} href="/" aria-label="FastFeed home">FastFeed</a>
       <span class="header-note">Performance is a product requirement.</span>
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Static-first · Open source · Measurable</p>
+      <p class={brand.eyebrow}>Static-first · Open source · Measurable</p>
       <h1 id="hero-title">Fast by architecture.<br />Fast by evidence.</h1>
       <p class="hero-copy">
         FastFeed starts with lean HTML, carefully bounded assets, accessible
