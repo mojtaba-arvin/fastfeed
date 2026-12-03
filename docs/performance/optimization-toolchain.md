@@ -1,0 +1,33 @@
+# FastFeed optimization toolchain
+
+The foundation pins the following build-time toolchain:
+
+| Package | Version | Role |
+| --- | ---: | --- |
+| Astro | 7.4.14 | Static-first framework |
+| Vite | 8.4.1 resolved by Astro | Build engine; do not install a second copy |
+| @astrojs/sitemap | 3.7.7 | Static sitemap, enabled only with SITE_URL |
+| @fullhuman/postcss-purgecss | 9.1.0 | Production unused-selector removal |
+| PostCSS | 8.5.34 | PurgeCSS plugin host |
+| Lightning CSS | 1.33.0 | CSS minification |
+| Terser | 5.51.4 | JS minification with three compression passes |
+| esbuild | 0.28.2 | Patched Vite optional peer; not selected as the minifier |
+| Sharp | 0.35.6 resolved | Astro image service native dependency |
+
+## Build stages
+
+1. Astro compiles static pages.
+2. PurgeCSS removes unused CSS selectors from scanned source/content.
+3. Lightning CSS minifies CSS.
+4. Terser minifies any emitted browser JavaScript and drops console/debugger calls.
+5. Astro compresses HTML.
+6. The output measurement script reports raw, gzip and Brotli sizes.
+7. CDN or Nginx applies HTTP content encoding and caching.
+
+The full compatibility and security record is in [the dependency matrix](../architecture/compatibility-matrix.md) and [the phdnews porting study](../architecture/phdnews-optimization-port.md).
+
+## Security gate
+
+Astro 6.4.8 and Sharp 0.34.5 were rejected after the full dependency audit reported critical/high advisories. FastFeed now pins Astro 7.4.14 and relies on its patched Sharp 0.35.6 range. esbuild is pinned to 0.28.2 because Vite 8 declares it as an optional peer and npm had previously resolved vulnerable 0.27.x.
+
+Do not use `npm audit fix --force`, ignore high/critical findings, or weaken CI severity thresholds. Any new audit finding must be investigated against the exact lockfile and upstream advisory.
