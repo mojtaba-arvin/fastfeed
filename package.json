@@ -14,7 +14,8 @@
     "test": "npm run test:css-optimization && npm run test:asset-measurement",
     "test:css-optimization": "node --test tests/css-optimization.test.mjs",
     "test:asset-measurement": "node --test tests/measure-static-assets.test.mjs",
-    "measure:assets": "node scripts/measure_static_assets.mjs dist"
+    "measure:assets": "node scripts/measure_static_assets.mjs dist",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "astro": "7.4.14"
@@ -25,6 +26,7 @@
     "lightningcss": "1.33.0",
     "postcss": "8.5.34",
     "terser": "5.51.4",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "@lhci/cli": "0.16.1"
   }
 }
