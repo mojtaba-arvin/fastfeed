@@ -41,7 +41,7 @@ Before adding a production dependency, record:
 
 ## Version and upgrade policy
 
-The current manifest declares Astro `^6.0.0` as a bootstrap range. This is not a substitute for a committed lockfile. Issue #8 owns reproducible lockfile generation, clean-room builds, and release supply-chain controls. Before production releases, commit the lockfile, use immutable installs in CI, and review dependency changes as code.
+The current manifest declares Astro `^6.0.0` as a bootstrap range. This is not a substitute for a committed lockfile. Issue #14 owns reproducible lockfile generation, clean-room builds, and release supply-chain controls. Before production releases, commit the lockfile, use immutable installs in CI, and review dependency changes as code.
 
 Use supported even-numbered Node LTS releases; the current Astro installation documentation specifies Node.js 22.23.4 or newer. Recheck the official support matrix at each major upgrade.
 
