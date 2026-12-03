@@ -11,6 +11,7 @@
 | Package manager | npm | Lockfile is committed; CI must use npm ci after lockfile workflow completes. | Selected |
 | HTML whitespace compression | Astro compressHTML | Native transform; no second HTML minifier installed. | Selected |
 | CSS unused-selector removal | @fullhuman/postcss-purgecss 9.1.0 | PostCSS 8 plugin, Node >=22.12; dev-only. Dynamic classes and Astro scope selectors are protected/tested. | Installed; production build gate pending |
+| CSS Module class names | mini-css-class-name 0.16.0 | Zero-dependency MIT generator used through Vite css.modules.generateScopedName in production; limited to .module.css imports. | Installed; regression test and output check pending |
 | CSS minification | lightningcss 1.33.0 | Vite 8 uses Lightning CSS by default; FastFeed explicitly pins 1.33.0. Native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI pending |
 | JS minification | terser 5.51.4 | Vite 8 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
 | esbuild | 0.28.2 | Dev optional peer | Pinned above Vite 8's optional peer range to avoid npm resolving the vulnerable 0.27.x/0.28.0 versions. Not selected as the production minifier. MIT. | Installed |
