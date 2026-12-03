@@ -1,0 +1,68 @@
+name: Governance
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  branch-policy:
+    name: branch-policy
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate PR head branch
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: python3 scripts/check_branch_name.py "$BRANCH_NAME"
+      - name: Run governance tests
+        run: python3 -m unittest discover -s tests -v
+
+  commit-message-policy:
+    name: commit-message-policy
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate PR title and every commit subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          gh api --paginate --slurp "repos/$GH_REPOSITORY/pulls/$PR_NUMBER/commits" > "$RUNNER_TEMP/pr-commits.json"
+          printf '%s' "$PR_TITLE" > "$RUNNER_TEMP/pr-title.txt"
+          python3 scripts/check_pr_messages.py "$RUNNER_TEMP/pr-commits.json" "$RUNNER_TEMP/pr-title.txt"
+      - name: Run governance tests
+        run: python3 -m unittest discover -s tests -v
+
+  governance-gate:
+    name: governance-gate
+    if: always() && github.event_name == 'pull_request'
+    needs: [branch-policy, commit-message-policy]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all governance jobs to pass
+        env:
+          BRANCH_RESULT: ${{ needs.branch-policy.result }}
+          COMMIT_RESULT: ${{ needs.commit-message-policy.result }}
+        run: |
+          test "$BRANCH_RESULT" = "success"
+          test "$COMMIT_RESULT" = "success"
