@@ -1,50 +1,69 @@
 # Dependency policy
 
-## Default: do not add a dependency
+## Default: dependencies are allowed when they measurably improve the product
 
-A dependency is accepted only when it provides material user or maintainer value that cannot be delivered adequately by Astro or the platform. Popularity alone is not evidence.
+FastFeed is intentionally strict about performance, but "more packages" is not itself an optimization. A build-time package may be worth keeping even if it increases dependency count, provided it reduces transfer bytes, CPU, layout work, or operational risk without breaking correctness.
 
-Before adding a production dependency, record:
-- the concrete capability and why it belongs in production;
-- alternatives, including no dependency;
-- direct and transitive dependency count and compressed browser bytes (if client-side);
-- Astro, Vite, Node, TypeScript, and peer-dependency compatibility;
-- release cadence, maintenance health, security advisories, license, and supply-chain posture;
-- duplicate functionality or plugin ordering conflicts;
-- an owner, test strategy, and removal criteria.
+For every candidate, record:
+- exact package and version;
+- capability and why Astro/browser-native behavior is insufficient or less effective;
+- direct and transitive dependency delta;
+- Node/Astro/Vite/PostCSS peer compatibility;
+- license, maintenance and security status;
+- platform requirements, especially native binaries;
+- before/after raw, gzip and Brotli output;
+- visual/functional regression tests;
+- rollback criteria.
 
-## Current decisions
+## Current selected toolchain
 
 | Capability | Decision | Rationale |
 | --- | --- | --- |
-| Site framework | Astro 6.x | Static-first HTML rendering with opt-in client islands. |
-| Bundler | Astro-managed Vite | Avoid a second build system or manually pinned Vite unless required. |
-| Language | TypeScript via Astro strictest config | Static checks and editor support without a runtime payload. |
-| UI framework renderer | Not installed | No interactive requirement exists yet; a renderer adds dependencies and can ship client JS. |
-| CSS framework | Not installed | Small hand-authored CSS is cheaper for the initial surface. |
-| CSS minifier | Astro/Vite defaults | Do not add a second minifier or Lightning CSS until measured. |
-| HTML minifier | Astro `compressHTML` | Avoid duplicate HTML transforms. |
-| Image processing | Astro assets pipeline, evaluated per content need | Avoid a parallel image plugin before image formats and delivery are measured. |
-| SEO integration | Not installed yet | Native metadata first; sitemap requires a real canonical origin. |
-| Analytics / tag manager | Excluded by default | Third-party scripts can delay rendering and add privacy/consent obligations. |
-| Partytown | Conditional, not installed | Off-main-thread execution is not a substitute for removing unnecessary third-party tags. |
-| Runtime adapter | Excluded | Static hosting is the simplest and lowest-runtime-cost deployment model. |
+| Framework | Astro 6.4.8 | Static HTML, opt-in hydration and a managed Vite pipeline. |
+| JS minification | Terser 5.51.4 | Vite 7 supports it; use only for emitted client JS. |
+| CSS minification | Lightning CSS 1.33.0 | Syntax-aware final minification via Vite 7. |
+| CSS pruning | PurgeCSS 9.1.0 + PostCSS 8.5.34 | Removes unused selectors before Lightning CSS. Requires dynamic class safelist and regression tests. |
+| HTML compression | Astro compressHTML | Native HTML whitespace compression; no duplicate minifier. |
+| Images | Astro image service + Sharp 0.34.5 | Sharp is already resolved through Astro's optional dependency. |
+| Sitemap | @astrojs/sitemap 3.7.3 | Official integration aligned to Astro 6.4.8; requires SITE_URL. |
+| CSS framework | Not installed | Native CSS is smaller for the current design surface. |
+| UI renderer | Not installed | No interactive island requirement yet. |
+| Analytics / tag manager | Excluded by default | Third-party scripts are not allowed in the critical path without a separate decision. |
+| Sass | Not installed | Native CSS first; no preprocessor dependency until justified. |
+| HTML minifier package | Not installed | Avoid overlapping Astro compression; compare separately first. |
+| Global class-name renamer | Not installed | Unsafe with dynamic/CMS class references; measure CSS Modules separately. |
 
-## Conflict rules
+## Pipeline ownership
 
-- Never run two HTML minifiers over the same output.
-- Never combine multiple CSS utility frameworks or independent purge/minify pipelines.
-- Do not install Sharp separately merely because Astro image processing may use it internally; verify the selected Astro image service and deployment environment first.
-- Do not enable both a framework hydration strategy and manually duplicated event handlers for the same interaction.
-- Do not add a client-side router to a content site without evidence that native navigation is insufficient.
-- Do not add analytics, consent managers, or ad scripts to the critical rendering path by default.
+- HTML whitespace: Astro.
+- Unused CSS selectors: PurgeCSS.
+- CSS minification: Lightning CSS.
+- JavaScript minification: Terser.
+- Image transformations: Astro Image/Picture service backed by Sharp.
+- HTTP compression: CDN/reverse proxy (Brotli/Gzip).
+- Caching: CDN/static host response headers.
+
+No two tools may own the same stage in production without an isolated experiment proving the second pass improves compressed transfer size and preserves behavior.
+
+## Conflict and safety rules
+
+- Do not run cssnano or esbuild CSS minification after Lightning CSS.
+- Do not enable Vite's experimental full Lightning CSS transformer while PostCSS PurgeCSS is in use without a dedicated compatibility test.
+- PurgeCSS must scan all source/content files and preserve dynamic classes through a reviewed safelist. Every new remote/dynamic class source requires a regression test.
+- Preserve Astro scope selectors. The current PurgeCSS configuration safelists selectors containing `data-astro-cid-`.
+- Terser `drop_console` also removes error/warn calls. Production behavior must not rely on console output.
+- Do not add a direct Sharp version if Astro already resolves the same optional Sharp version; avoid duplicate native libraries.
+- Do not enable a sitemap with a fake origin.
+- Do not add a second HTML minifier until it passes semantic, accessibility, structured-data and compression comparisons.
+- Native dependencies must be built and tested on all deployment architectures. A successful macOS build does not prove Linux Alpine or glibc compatibility.
+- Do not add analytics, consent managers, PWA service workers or progress indicators just because phdnews used them. Each needs a product/privacy/performance justification.
 
 ## Version and upgrade policy
 
-The current manifest declares Astro `^6.0.0` as a bootstrap range. This is not a substitute for a committed lockfile. Issue #14 owns reproducible lockfile generation, clean-room builds, and release supply-chain controls. Before production releases, commit the lockfile, use immutable installs in CI, and review dependency changes as code.
+Use exact direct dependency versions for the optimization toolchain and commit package-lock.json. Use npm ci in CI and Docker. Do not manually pin Astro's transitive Vite version. Upgrade one optimization stage at a time, regenerate the lockfile, inspect npm ls and npm audit, then run all production and visual tests.
 
-Use supported even-numbered Node LTS releases; the current Astro installation documentation specifies Node.js 22.23.4 or newer. Recheck the official support matrix at each major upgrade.
+Use supported even-numbered Node releases; current project minimum is Node >=22.23.4. Revalidate the Astro support matrix at every major upgrade.
 
-## Security
+## Security and open-source maintenance
 
-Keep GitHub Actions permissions minimal, avoid executing untrusted PR code with write credentials, audit direct and transitive dependencies, and publish an SBOM for releases. Do not treat automated vulnerability counts as proof of exploitability or safety.
+Keep GitHub Actions permissions minimal, avoid write credentials in untrusted PR workflows, audit direct/transitive dependencies, document licenses, and publish an SBOM for releases. Vulnerability scanner output is a signal for triage, not proof of exploitability or safety.
