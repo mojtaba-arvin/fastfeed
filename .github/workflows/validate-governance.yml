@@ -48,7 +48,6 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           gh api --paginate --slurp "repos/$GH_REPOSITORY/pulls/$PR_NUMBER/commits" > "$RUNNER_TEMP/pr-commits.json"
-          python3 scripts/check_pr_messages.py "$RUNNER_TEMP/pr-commits.json" "$RUNNER_TEMP/pr-title.txt"
           printf '%s' "$PR_TITLE" > "$RUNNER_TEMP/pr-title.txt"
           python3 scripts/check_pr_messages.py "$RUNNER_TEMP/pr-commits.json" "$RUNNER_TEMP/pr-title.txt"
       - name: Run governance tests
