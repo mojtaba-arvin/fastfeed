@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - chore/issue-4-bootstrap-astro-foundation
+    paths:
+      - package.json
+      - package-lock.json
 
 permissions:
   contents: write
