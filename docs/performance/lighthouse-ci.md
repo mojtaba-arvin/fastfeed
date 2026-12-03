@@ -15,11 +15,13 @@ A compatible Chrome/Chromium installation is required. GitHub Actions verifies t
 - Saves Lighthouse HTML and JSON reports under `.lighthouseci/reports/`.
 - Uses the filesystem upload target. No public report hosting, LHCI server, API key, GitHub App, or paid service is required.
 - Uploads reports as a workflow artifact.
-- Initial thresholds are warnings, not blocking failures. Calibrate them after repeated runs and representative content routes.
+- Accessibility, best-practices, SEO, and browser console errors are blocking assertions; performance score and numeric timing/byte budgets begin as warnings until repeated runs establish variance.
 
 ## Initial assertions
 
-- Performance, accessibility, best-practices and SEO category scores: warning below 0.95.
+- Accessibility, best-practices and SEO category scores: fail below 0.95.
+- Browser console errors: fail.
+- Performance category score: warning below 0.95.
 - LCP: warning above 1.8 s.
 - CLS: warning above 0.05.
 - TBT: warning above 100 ms.
