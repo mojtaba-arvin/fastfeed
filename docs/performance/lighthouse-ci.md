@@ -4,7 +4,7 @@ FastFeed uses `@lhci/cli@0.16.1` as a development-only tool. It is not imported 
 
 ## Run locally
 
-Run `npm ci`, then `npm run build`, then `npm run lhci`.
+Run `npm ci`, then `npm run build`, then `npm run lhci` for mobile and `npm run lhci:desktop` for desktop.
 
 A compatible Chrome/Chromium installation is required. The default configuration uses Lighthouse's mobile preset; the desktop configuration explicitly uses the desktop preset. GitHub Actions verifies the runner's `google-chrome` binary before collecting reports.
 
