@@ -15,7 +15,7 @@
 | JS minification | terser 5.51.4 | Vite 8 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
 | esbuild | 0.28.2 | Dev optional peer | Pinned above Vite 8's optional peer range to avoid npm resolving the vulnerable 0.27.x/0.28.0 versions. Not selected as the production minifier. MIT. | Installed |
 | PostCSS | 8.5.34 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
-| Lab performance audits | @lhci/cli 0.16.1 | Dev-only Lighthouse CI; Node >=22.19, uses local Chrome and filesystem reports; no external report service. | Installed/configured; exact-head CI pending |
+| Lab performance audits | @lhci/cli 0.16.1 | Dev-only Lighthouse CI; Node >=22.19, uses local Chrome and filesystem reports; no external report service. Its transitive tree emits deprecation warnings for inflight, rimraf 3 and glob 7; full npm audit passes, but monitor upstream maintenance. | Installed/configured; exact-head CI pending |
 | Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
 | Sitemap | @astrojs/sitemap 3.7.7 | Version from Astro 7.4.14 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
 | UI islands | None | Add official @astrojs/preact only for a proven interactive requirement. | Deferred |
