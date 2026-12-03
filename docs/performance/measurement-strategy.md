@@ -10,7 +10,7 @@ FastFeed measures performance at three distinct layers. Never collapse them into
 
 ## Lab measurement
 
-The foundation installs `@lhci/cli@0.16.1` as a dev-only dependency. CI runs three mobile samples against the production `dist/` directory, stores HTML/JSON reports as workflow artifacts via the filesystem target, and blocks console errors plus accessibility/SEO/best-practice regressions while timing/performance thresholds remain warnings. This requires the GitHub-hosted runner's Chrome binary but no paid service, API key, public report upload, or visitor-side JavaScript.
+The foundation installs `@lhci/cli@0.16.1` as a dev-only dependency. CI runs three mobile and three desktop samples against the production `dist/` directory, stores HTML/JSON reports as workflow artifacts via the filesystem target, and blocks console errors plus accessibility/SEO/best-practice regressions while timing/performance thresholds remain warnings. This requires the GitHub-hosted runner's Chrome binary but no paid service, API key, public report upload, or visitor-side JavaScript.
 
 Use Lighthouse CI against the production build, served locally in CI. Do not audit Astro's development server.
 
@@ -21,7 +21,7 @@ Initial collection policy:
 - Keep mobile and desktop runs separate.
 - Record LCP, CLS, TBT, FCP, Speed Index, total transfer, request count, JS/CSS bytes, accessibility, SEO, and best-practice audits.
 - TBT is a lab diagnostic related to main-thread blocking; it is not field INP and must not be labelled as INP.
-- Start in report-only mode. Promote deterministic audits and calibrated budgets to blocking assertions only after repeated runs establish acceptable variance.
+- Console errors and accessibility/SEO/best-practice regressions are already blocking. Performance scores and timing thresholds remain warnings until repeated runs and representative content establish acceptable variance.
 
 Lighthouse CI supports static output directories, repeated runs, assertions, budgets, and report collection. Its temporary public report storage is public to anyone with the report URL; do not upload private preview content or sensitive traces there. Prefer self-hosted report storage if persistent history or access control is required.
 
