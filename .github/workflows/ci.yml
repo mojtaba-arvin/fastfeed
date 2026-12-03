@@ -52,6 +52,10 @@ jobs:
         run: npm test
       - name: Build static site
         run: npm run build
+      - name: Verify Chrome is available for Lighthouse
+        run: google-chrome --version
+      - name: Run Lighthouse CI (mobile, three samples)
+        run: npm run lhci
       - name: Measure raw gzip and brotli output
         run: npm run measure:assets
       - name: Verify static output
@@ -65,7 +69,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fastfeed-dist-${{ github.sha }}
-          path: dist/
+          path: |
+            dist/
+            .lighthouseci/reports/
           if-no-files-found: error
           retention-days: 7
       - name: Verify sitemap integration with a test origin
