@@ -1,6 +1,8 @@
 # FastFeed optimization toolchain
 
-The foundation pins the following build-time toolchain:
+The foundation pins the following build-time toolchain. Exact-head GitHub Actions on 2026-12-03 completed clean npm ci, dependency audit, tests, static build, output measurement, and sitemap smoke test.
+
+The starter route baseline measured by the CI runner is 2,951 raw HTML bytes, 1,478 gzip bytes, and 1,108 Brotli bytes. It emits no browser JavaScript. This is a starter-page baseline only; representative content and image routes still need to be benchmarked.
 
 | Package | Version | Role |
 | --- | ---: | --- |
