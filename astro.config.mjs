@@ -1,7 +1,11 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import createMiniCssClassName from "mini-css-class-name/postcss-modules";
 
 const siteUrl = process.env.SITE_URL;
+const generateScopedName = process.env.NODE_ENV === "production"
+  ? createMiniCssClassName()
+  : "[name]__[local]___[hash:base64:5]";
 
 export default defineConfig({
   ...(siteUrl ? { site: siteUrl } : {}),
@@ -18,6 +22,13 @@ export default defineConfig({
       ]
     : [],
   output: "static",
+  vite: {
+    css: {
+      modules: {
+        generateScopedName
+      }
+    }
+  },
   compressHTML: true,
   build: {
     format: "directory",
