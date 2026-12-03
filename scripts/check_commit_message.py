@@ -29,7 +29,7 @@ def validate(message: str) -> list[str]:
     summary = match.group("summary")
     if summary.endswith("."):
         errors.append("subject must not end with a period")
-    normalized_summary = re.sub(r"\\b(?:API|HTTP|CLI|URL|JSON|SQL|ID)\\b", "acronym", summary)
+    normalized_summary = re.sub(r"\b(?:API|HTTP|CLI|URL|JSON|SQL|ID)\b", "acronym", summary)
     if normalized_summary.lower() != normalized_summary:
         errors.append("summary must be lowercase except standard uppercase acronyms (API, HTTP, CLI, URL, JSON, SQL, ID)")
     if summary.strip().lower() in VAGUE:
