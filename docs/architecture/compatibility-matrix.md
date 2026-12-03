@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | Runtime | Node.js >=22.23.4 | Satisfies Astro 7.4.14 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
 | Framework | Astro 7.4.14 pinned and locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
-| Bundler | Vite 8.4.0 resolved by Astro 7.4.14 | Astro-managed; do not install/pin a second Vite. | Selected |
+| Bundler | Vite 8.4.1 resolved by Astro 7.4.14 | Astro-managed; do not install/pin a second Vite. | Selected |
 | Language | TypeScript strictest preset | Astro strictest config; no browser runtime cost. | Selected |
 | Package manager | npm | Lockfile is committed; CI must use npm ci after lockfile workflow completes. | Selected |
 | HTML whitespace compression | Astro compressHTML | Native transform; no second HTML minifier installed. | Selected |
