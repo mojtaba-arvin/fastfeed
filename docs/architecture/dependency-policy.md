@@ -21,11 +21,11 @@ For every candidate, record:
 | --- | --- | --- |
 | Framework | Astro 7.4.14 | Static HTML, opt-in hydration and a managed Vite pipeline. |
 | JS minification | Terser 5.51.4 | Vite 8 supports it; use only for emitted client JS. |
-| CSS minification | Lightning CSS 1.33.0 | Syntax-aware final minification via Vite 7. |
+| CSS minification | Lightning CSS 1.33.0 | Vite 8 uses Lightning CSS by default; FastFeed pins the selected version. |
 | CSS pruning | PurgeCSS 9.1.0 + PostCSS 8.5.34 | Removes unused selectors before Lightning CSS. Requires dynamic class safelist and regression tests. |
 | HTML compression | Astro compressHTML | Native HTML whitespace compression; no duplicate minifier. |
-| Images | Astro image service + Sharp 0.34.5 | Sharp is already resolved through Astro's optional dependency. |
-| Sitemap | @astrojs/sitemap 3.7.3 | Official integration aligned to Astro 7.4.14; requires SITE_URL. |
+| Images | Astro image service + Sharp 0.35.6 | Sharp is already resolved through Astro's optional dependency. |
+| Sitemap | @astrojs/sitemap 3.7.7 | Official integration aligned to Astro 7.4.14; requires SITE_URL. |
 | CSS framework | Not installed | Native CSS is smaller for the current design surface. |
 | UI renderer | Not installed | No interactive island requirement yet. |
 | Analytics / tag manager | Excluded by default | Third-party scripts are not allowed in the critical path without a separate decision. |
