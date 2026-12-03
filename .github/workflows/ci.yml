@@ -38,11 +38,6 @@ jobs:
             echo "Unexpected client-side script in the starter route" >&2
             exit 1
           fi
-      - name: Verify sitemap integration with a test origin
-        run: |
-          SITE_URL=https://fastfeed.example npm run build
-          test -s dist/sitemap-index.xml
-          grep -q 'https://fastfeed.example' dist/sitemap-0.xml
       - name: Upload production artifact
         uses: actions/upload-artifact@v4
         with:
@@ -50,3 +45,8 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 7
+      - name: Verify sitemap integration with a test origin
+        run: |
+          SITE_URL=https://fastfeed.example npm run build
+          test -s dist/sitemap-index.xml
+          grep -q 'https://fastfeed.example' dist/sitemap-0.xml
