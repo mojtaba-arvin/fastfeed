@@ -22,11 +22,11 @@ A compatible Chrome/Chromium installation is required. The default configuration
 - Accessibility, best-practices and SEO category scores: fail below 0.95.
 - Browser console errors: fail.
 - Performance category score: warning below 0.95.
-- LCP: warning above 1.8 s.
+- Mobile LCP: warning above 1.8 s; desktop LCP: warning above 1.2 s.
 - CLS: warning above 0.05.
 - TBT: warning above 100 ms.
-- FCP: warning above 1.5 s.
-- Speed Index: warning above 2.0 s.
+- Mobile FCP: warning above 1.5 s; desktop FCP: warning above 1.0 s.
+- Mobile Speed Index: warning above 2.0 s; desktop Speed Index: warning above 1.5 s.
 - Total byte weight: warning above 500 KB.
 
 These are initial lab thresholds, not field Core Web Vitals. TBT is not INP. Field LCP/INP/CLS must be evaluated separately from CrUX and Search Console at the 75th percentile on mobile and desktop.
