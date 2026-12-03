@@ -35,6 +35,8 @@ jobs:
         run: npm test
       - name: Build static site
         run: npm run build
+      - name: Measure raw gzip and brotli output
+        run: npm run measure:assets
       - name: Verify static output
         run: |
           test -s dist/index.html
