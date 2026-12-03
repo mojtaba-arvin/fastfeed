@@ -1,4 +1,4 @@
-name: Dependency review
+name: Dependency audit
 
 on:
   pull_request:
@@ -8,12 +8,19 @@ permissions:
   contents: read
 
 jobs:
-  dependency-review:
-    name: dependency-review
+  dependency-audit:
+    name: npm-dependency-audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Review dependency changes
-        uses: actions/dependency-review-action@v4
+      - uses: actions/setup-node@v4
         with:
-          fail-on-severity: high
+          node-version: "22.23.4"
+      - name: Audit production dependencies
+        if: hashFiles('package.json') != ''
+        run: |
+          npm install --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+      - name: Explain deferred audit during foundation bootstrap
+        if: hashFiles('package.json') == ''
+        run: echo "Dependency audit is deferred until the Astro foundation manifest is present on the base branch."
