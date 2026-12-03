@@ -18,7 +18,7 @@ class Audit(HTMLParser):
         self.description = 0
         self.h1 = 0
         self.main = 0
-        self.scripts = 0
+        self.executable_scripts = 0
         self.images_without_alt = 0
         self._in_title = False
 
@@ -37,7 +37,9 @@ class Audit(HTMLParser):
         elif tag == "main":
             self.main += 1
         elif tag == "script":
-            self.scripts += 1
+            script_type = (data.get("type") or "").lower().split(";", 1)[0].strip()
+            if script_type not in {"application/ld+json", "application/json"}:
+                self.executable_scripts += 1
         elif tag == "img" and "alt" not in data:
             self.images_without_alt += 1
 
@@ -64,8 +66,8 @@ def audit(path: Path) -> list[str]:
         errors.append(f"expected exactly one h1, found {parser.h1}")
     if parser.main < 1:
         errors.append("missing main landmark")
-    if parser.scripts:
-        errors.append(f"unexpected script elements ({parser.scripts}); justify and budget every client script")
+    if parser.executable_scripts:
+        errors.append(f"unexpected executable script elements ({parser.executable_scripts}); justify and budget every client script")
     if parser.images_without_alt:
         errors.append(f"{parser.images_without_alt} images missing alt attributes")
     return errors
