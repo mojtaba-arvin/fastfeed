@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: "22.23.4"
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Run optimization regression tests
         run: npm test
       - name: Build static site
@@ -38,6 +38,11 @@ jobs:
             echo "Unexpected client-side script in the starter route" >&2
             exit 1
           fi
+      - name: Verify sitemap integration with a test origin
+        run: |
+          SITE_URL=https://fastfeed.example npm run build
+          test -s dist/sitemap-index.xml
+          grep -q 'https://fastfeed.example' dist/sitemap-0.xml
       - name: Upload production artifact
         uses: actions/upload-artifact@v4
         with:
