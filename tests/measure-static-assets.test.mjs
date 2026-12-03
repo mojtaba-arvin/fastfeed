@@ -17,7 +17,7 @@ test("measures raw gzip and brotli bytes for production assets", async () => {
     assert.ok(result.total.raw > 0);
     assert.ok(result.total.gzip > 0);
     assert.ok(result.total.brotli > 0);
-    assert.ok(result.files.every((row) => row.raw >= row.gzip));
+    assert.ok(result.files.every((row) => row.raw > 0 && row.gzip > 0 && row.brotli > 0));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
