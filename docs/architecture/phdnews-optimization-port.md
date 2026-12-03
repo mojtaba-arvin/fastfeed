@@ -62,7 +62,7 @@ All these packages are build-time dependencies. None is imported into a browser 
 ## Deferred experiments
 
 - Compare Lightning CSS and esbuild CSS output on representative content and record raw, gzip and Brotli bytes.
-- Compare Terser against the Vite 7 esbuild default on representative interactive chunks; no JS means no measurable visitor benefit today.
+- Compare Terser against the Vite 8 Oxc default on representative interactive chunks; no JS means no measurable visitor benefit today.
 - Benchmark PurgeCSS savings and visual correctness with Astro scoped styles, dynamic classes, Markdown and CMS fixtures.
 - Compare CSS Modules short identifiers against ordinary scoped/global classes after Brotli; do not globally rename classes.
 - Compare Astro `compressHTML` against `html-minifier-terser` without stacking the latter by default. The current html-minifier-terser release is old enough to require a maintenance/security review.
@@ -75,7 +75,7 @@ All these packages are build-time dependencies. None is imported into a browser 
 - [Astro 7.4.14 package manifest](https://github.com/withastro/astro/blob/astro@7.4.14/packages/astro/package.json)
 - [Astro 7.4.14 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@7.4.14/packages/integrations/sitemap/package.json)
 - [Astro image optimization](https://v6.docs.astro.build/en/guides/images/)
-- [Astro 6 configuration reference](https://v6.docs.astro.build/en/reference/configuration-reference/)
+- [Astro 7 configuration reference](https://docs.astro.build/en/reference/configuration-reference/)
 - [Vite 8 build options](https://v8.vite.dev/config/build-options)
 - [Vite 8 shared CSS options](https://v8.vite.dev/config/shared-options)
 - [PurgeCSS PostCSS plugin](https://www.purgecss.com/plugins/postcss)
