@@ -30,9 +30,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
         run: |
-          python3 scripts/check_branch_name.py "$GITHUB_REF_NAME"
-          PR_NUMBER="$(gh api "repos/$GH_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number')"
+          python3 scripts/check_branch_name.py "$BRANCH_NAME"
+          if [ -z "$PR_NUMBER" ]; then
+            PR_NUMBER="$(gh api "repos/$GH_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number')"
+          fi
           test -n "$PR_NUMBER"
           gh api --paginate --slurp "repos/$GH_REPOSITORY/pulls/$PR_NUMBER/commits" > "$RUNNER_TEMP/pr-commits.json"
           gh api "repos/$GH_REPOSITORY/pulls/$PR_NUMBER" --jq .title > "$RUNNER_TEMP/pr-title.txt"
