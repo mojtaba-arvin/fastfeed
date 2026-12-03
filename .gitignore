@@ -9,3 +9,6 @@ test-results/
 !.env.example
 .DS_Store
 *.log
+
+# Lighthouse CI reports
+.lighthouseci/
