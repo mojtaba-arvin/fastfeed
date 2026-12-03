@@ -9,7 +9,7 @@
 | Bundler | Astro-managed Vite | Avoid a separately installed Vite unless an integration requires it. | Selected |
 | Language | TypeScript strictest preset | Astro docs recommend strict/strictest TS config. | Selected |
 | Package manager | npm (bootstrap) | Ships with supported Node; no global package-manager install needed. | Selected provisionally |
-| Lockfile | package-lock.json | Must be committed and used with `npm ci` before reproducible release. | Open: Issue #8 |
+| Lockfile | package-lock.json | Must be committed and used with `npm ci` before reproducible release. | Open: Issue #14 |
 | Sitemap | `@astrojs/sitemap` | Official integration; requires canonical `site` origin. | Deferred until domain configured |
 | Images | Astro assets / built-in image pipeline | Native asset imports and Astro image tooling avoid parallel processing stacks. | Evaluate with content fixtures |
 | CSS | Native CSS + Astro/Vite defaults | No CSS framework/minifier dependency in baseline. | Selected |
