@@ -56,6 +56,8 @@ jobs:
         run: google-chrome --version
       - name: Run Lighthouse CI (mobile, three samples)
         run: npm run lhci
+      - name: Run Lighthouse CI (desktop, three samples)
+        run: npm run lhci:desktop
       - name: Measure raw gzip and brotli output
         run: npm run measure:assets
       - name: Verify static output
@@ -72,6 +74,7 @@ jobs:
           path: |
             dist/
             .lighthouseci/reports/
+            .lighthouseci/desktop-reports/
           if-no-files-found: error
           retention-days: 7
       - name: Verify sitemap integration with a test origin
