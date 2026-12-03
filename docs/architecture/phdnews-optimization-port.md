@@ -9,7 +9,7 @@ The goal is to preserve useful optimization capabilities, not copy Gatsby-specif
 | phdnews capability/package | FastFeed equivalent | Decision |
 | --- | --- | --- |
 | `gatsby-plugin-purgecss` | `@fullhuman/postcss-purgecss@9.1.0` | Installed as dev-only PostCSS transform. Production build scans Astro, TS/JS, Markdown and content source. Dynamic CMS/runtime classes must be safelisted and tested. |
-| `gatsby-plugin-mini-css-class-name` | No safe global drop-in | Not ported. Global class rewriting can desynchronize HTML, CSS, JS and CMS-provided class names. CSS Modules are a separate experiment, not a global rename pass. |
+| `gatsby-plugin-mini-css-class-name` | `mini-css-class-name@0.16.0` via Vite CSS Modules | Installed. Uses the same minimal-name generator only for `.module.css` imports; Vite rewrites the module mapping and CSS together. It does not rename global or Astro component-scoped selectors. |
 | `gatsby-plugin-minify-classnames` | No safe global drop-in | Disabled in the phdnews config itself; no direct port. Measure gzip/Brotli before considering short identifiers. |
 | `gatsby-plugin-minify-html` | Astro `compressHTML: true` | Native Astro transform selected. Do not stack another HTML minifier before a before/after benchmark proves additional savings and semantic safety. |
 | `gatsby-plugin-no-sourcemaps` | Vite/Astro `build.sourcemap: false` | Native build setting. No package required. |
