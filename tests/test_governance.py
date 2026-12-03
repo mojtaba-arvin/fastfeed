@@ -42,6 +42,8 @@ class CommitMessageTests(unittest.TestCase):
             "test(api-client): cover malformed payloads",
             "revert(feed): revert cursor pagination",
             "feat(api): add HTTP response caching",
+            "test(governance): cover PR audit failure paths",
+            "ci: validate CI workflow",
         ):
             with self.subTest(message=message):
                 self.assertEqual(commit_errors(message), [])
