@@ -39,7 +39,7 @@ def collect() -> dict[str, int]:
     inline_css = []
     for page in html:
         source = page.read_text(encoding="utf-8")
-        inline_css.extend(re.findall(r"<style(?:\\s[^>]*)?>(.*?)</style>", source, flags=re.I | re.S))
+        inline_css.extend(re.findall(r"<style(?:\s[^>]*)?>(.*?)</style>", source, flags=re.I | re.S))
     css_bytes = sum(gzip_size(path.read_bytes()) for path in css)
     css_bytes += sum(gzip_size(block.encode("utf-8")) for block in inline_css)
     return {
