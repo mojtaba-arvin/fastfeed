@@ -1,4 +1,6 @@
+import json
 import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -60,6 +62,52 @@ class CommitMessageTests(unittest.TestCase):
         ):
             with self.subTest(message=message):
                 self.assertTrue(commit_errors(message))
+
+    def test_pr_message_audit_accepts_valid_title_and_all_commits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            commits = Path(directory) / "commits.json"
+            title = Path(directory) / "title.txt"
+            commits.write_text(json.dumps([[
+                {"sha": "first", "commit": {"message": "feat: add feed reader"}},
+                {"sha": "head", "commit": {"message": "fix: preserve empty metadata"}},
+            ]]), encoding="utf-8")
+            title.write_text("chore: enforce commit policy", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/check_pr_messages.py"), str(commits), str(title)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("2 commit messages", result.stdout)
+
+    def test_pr_message_audit_rejects_invalid_title_and_non_head_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            commits = Path(directory) / "commits.json"
+            title = Path(directory) / "title.txt"
+            script = str(ROOT / "scripts/check_pr_messages.py")
+            commits.write_text(json.dumps([[
+                {"sha": "invalid-non-head", "commit": {"message": "WIP"}},
+                {"sha": "valid-head", "commit": {"message": "fix: preserve empty metadata"}},
+            ]]), encoding="utf-8")
+            title.write_text("bad title", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, script, str(commits), str(title)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("PR title", result.stderr)
+            self.assertIn("invalid-non-head", result.stderr)
+
+    def test_pr_message_audit_fails_closed_on_incomplete_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            commits = Path(directory) / "commits.json"
+            title = Path(directory) / "title.txt"
+            commits.write_text("[]", encoding="utf-8")
+            title.write_text("chore: enforce commit policy", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/check_pr_messages.py"), str(commits), str(title)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 2)
 
     def test_cli_exit_codes(self):
         good = subprocess.run(
