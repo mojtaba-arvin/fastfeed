@@ -1,6 +1,6 @@
 # Porting the phdnews optimization stack to FastFeed
 
-**Research snapshot:** 2026-12-03. Source inventory: `p1458/phdnews`, `gatsby-site/package.json` and `gatsby-site/gatsby-config.js` on `main`. FastFeed baseline resolved from its committed lockfile: Astro 7.4.14, Vite 8.4.0, Sharp 0.35.6, PostCSS 8.5.34.
+**Research snapshot:** 2026-12-03. Source inventory: `p1458/phdnews`, `gatsby-site/package.json` and `gatsby-site/gatsby-config.js` on `main`. FastFeed baseline resolved from its committed lockfile: Astro 7.4.14, Vite 8.4.1, Sharp 0.35.6, PostCSS 8.5.34.
 
 The goal is to preserve useful optimization capabilities, not copy Gatsby-specific packages into Astro. Gatsby plugins and Astro integrations run in different build pipelines; a package name match does not establish compatibility.
 
@@ -38,7 +38,7 @@ The goal is to preserve useful optimization capabilities, not copy Gatsby-specif
 
 | Package/tool | Exact version | Type | Purpose / compatibility |
 | --- | ---: | --- | --- |
-| Astro | 7.4.14 pinned | Build framework | Exact release pin; Vite 8.4.0 is managed transitively by Astro. |
+| Astro | 7.4.14 pinned | Build framework | Exact release pin; Vite 8.4.1 is managed transitively by Astro. |
 | `@fullhuman/postcss-purgecss` | 9.1.0 | Dev | PostCSS 8 plugin; Node >=22.12, compatible with FastFeed Node >=22.23.4. |
 | `postcss` | 8.5.34 | Dev peer | Explicit PostCSS peer for PurgeCSS; same version already resolved by the Astro/Vite graph. |
 | `lightningcss` | 1.33.0 | Dev | Vite 8 CSS minifier selected via `build.cssMinify: "lightningcss"`; native binary packages require clean Linux/Docker verification. MPL-2.0. |
