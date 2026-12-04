@@ -37,9 +37,11 @@ def collect() -> dict[str, int]:
         if path.is_file() and path.suffix.lower() in {".woff", ".woff2", ".ttf", ".otf"}
     ]
     inline_css = []
+    inline_js = []
     for page in html:
         source = page.read_text(encoding="utf-8")
         inline_css.extend(re.findall(r"<style(?:\s[^>]*)?>(.*?)</style>", source, flags=re.I | re.S))
+        inline_js.extend(re.findall(r"<script(?![^>]*\bsrc\s*=)[^>]*>(.*?)</script>", source, flags=re.I | re.S))
     css_bytes = sum(gzip_size(path.read_bytes()) for path in css)
     css_bytes += sum(gzip_size(block.encode("utf-8")) for block in inline_css)
     return {
