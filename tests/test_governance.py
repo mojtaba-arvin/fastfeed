@@ -56,6 +56,7 @@ class CommitMessageTests(unittest.TestCase):
             "feat(api): add HTTP response caching",
             "test(governance): cover PR audit failure paths",
             "ci: validate CI workflow",
+            "security: upgrade to patched astro 7.4.14",
         ):
             with self.subTest(message=message):
                 self.assertEqual(commit_errors(message), [])
