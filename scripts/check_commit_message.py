@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-TYPES = "feat|fix|docs|test|refactor|perf|ci|build|chore|revert"
+TYPES = "feat|fix|docs|test|refactor|perf|ci|build|chore|revert|security"
 HEADER = re.compile(
     rf"^(?P<type>{TYPES})(?:\((?P<scope>[a-z0-9]+(?:-[a-z0-9]+)*)\))?"
     r"(?P<breaking>!)?: (?P<summary>.+)$"

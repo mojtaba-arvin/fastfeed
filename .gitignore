@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Lighthouse CI reports
+.lighthouseci/
