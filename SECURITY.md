@@ -14,6 +14,13 @@ Include affected version or commit, impact, reproduction steps, and any suggeste
 
 This is a maintainer-led open-source project without a guaranteed commercial SLA. Reports will be triaged as capacity allows. Please allow maintainers time to investigate before public disclosure.
 
+## Dependency security
+
+- Install the exact committed dependency graph with `npm ci`; do not use a mutable install when validating a proposed dependency update.
+- Run the complete dependency audit with `npm audit --audit-level=high` after the Astro foundation manifest is present.
+- Do not suppress advisories or lower audit severity thresholds to make CI pass.
+- Review transitive dependencies, peer compatibility, package provenance, and license impact before accepting a new production dependency.
+
 ## Security engineering
 
 - Never commit credentials or production personal data.
