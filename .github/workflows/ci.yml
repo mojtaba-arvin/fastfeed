@@ -57,6 +57,8 @@ jobs:
         run: npm test
       - name: Build static site
         run: npm run build
+      - name: Verify Docker HTTP compression and cache delivery
+        run: npm run test:delivery
       - name: Verify Chrome is available for Lighthouse
         run: google-chrome --version
       - name: Run Lighthouse CI (mobile, three samples)
