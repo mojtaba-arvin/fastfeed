@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +17,52 @@ LIMITS = {
     "first_party_js_bytes": 0,
     "font_bytes": 100 * 1024,
 }
+
+
+class InlineScriptCollector(HTMLParser):
+    """Collect only executable inline scripts, excluding JSON data blocks."""
+
+    EXECUTABLE_TYPES = {
+        "",
+        "module",
+        "text/javascript",
+        "application/javascript",
+        "text/ecmascript",
+        "application/ecmascript",
+    }
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.blocks: list[str] = []
+        self._capture = False
+        self._current: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() != "script":
+            return
+        data = dict(attrs)
+        script_type = (data.get("type") or "").lower().split(";", 1)[0].strip()
+        self._capture = "src" not in data and script_type in self.EXECUTABLE_TYPES
+        self._current = []
+
+    def handle_data(self, data: str) -> None:
+        if self._capture:
+            self._current.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() != "script":
+            return
+        if self._capture:
+            self.blocks.append("".join(self._current))
+        self._capture = False
+        self._current = []
+
+
+def inline_javascript(source: str) -> list[str]:
+    parser = InlineScriptCollector()
+    parser.feed(source)
+    parser.close()
+    return parser.blocks
 
 
 def gzip_size(data: bytes) -> int:
@@ -41,7 +88,7 @@ def collect() -> dict[str, int]:
     for page in html:
         source = page.read_text(encoding="utf-8")
         inline_css.extend(re.findall(r"<style(?:\s[^>]*)?>(.*?)</style>", source, flags=re.I | re.S))
-        inline_js.extend(re.findall(r"<script(?![^>]*\bsrc\s*=)[^>]*>(.*?)</script>", source, flags=re.I | re.S))
+        inline_js.extend(inline_javascript(source))
     css_bytes = sum(gzip_size(path.read_bytes()) for path in css)
     css_bytes += sum(gzip_size(block.encode("utf-8")) for block in inline_css)
     return {
