@@ -25,6 +25,19 @@ Initial collection policy:
 
 Lighthouse CI supports static output directories, repeated runs, assertions, budgets, and report collection. Its temporary public report storage is public to anyone with the report URL; do not upload private preview content or sensitive traces there. Prefer self-hosted report storage if persistent history or access control is required.
 
+## Latest lab baseline snapshot (2026-12-04)
+
+Exact source: main commit `182d334c75048a26eb998b483d8d37dfc43a8d6a`, Build workflow run [47366479304](https://github.com/mojtaba-arvin/fastfeed/actions/runs/47366479304). The retained artifact contains three mobile and three desktop Lighthouse JSON/HTML reports for the single starter route `/`.
+
+| Profile | Category scores (Performance / Accessibility / Best Practices / SEO) | Median LCP | Median CLS | Median TBT | Other |
+|---|---|---:|---:|---:|---|
+| Mobile, 3 samples | 100 / 100 / 100 / 100 | 754.0 ms (754.0–754.2) | 0 | 0 ms (range 0–72.9 ms) | Median total byte weight 2,729 B |
+| Desktop, 3 samples | 100 / 100 / 100 / 100 | 205.1 ms (204.9–205.8) | 0 | 0 ms | — |
+
+The small variance in LCP is specific to this GitHub-hosted runner and starter route. The mobile first sample recorded 72.9 ms TBT while the other two recorded 0 ms; report the distribution rather than hiding the outlier. Desktop TBT was 0 ms in all three samples.
+
+**Interpretation boundary:** these are lab results for one tiny starter route. They do not establish article/listing/image-heavy performance, field Core Web Vitals, INP, or CrUX p75. Do not convert the 100 Lighthouse score into a product-wide performance guarantee. The raw reports remain available in the workflow artifact linked above.
+
 ## Field measurement
 
 - Treat CrUX and Search Console Core Web Vitals reports as the source of truth for Google's field assessment.
