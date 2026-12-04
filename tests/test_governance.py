@@ -46,6 +46,23 @@ class BranchNameTests(unittest.TestCase):
                 self.assertFalse(valid_branch(name))
 
 
+class WorkflowBranchExemptionTests(unittest.TestCase):
+    def test_ci_exempts_only_the_exact_dependabot_actor_from_branch_validation(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn('if [ "${GITHUB_ACTOR:-}" != "dependabot[bot]" ]; then', workflow)
+        self.assertIn('python3 scripts/check_branch_name.py "$BRANCH_NAME"', workflow)
+        self.assertIn('python3 scripts/check_pr_messages.py', workflow)
+
+    def test_governance_gate_accepts_skipped_branch_policy_only_for_dependabot(self):
+        workflow = (ROOT / ".github/workflows/validate-governance.yml").read_text(encoding="utf-8")
+        self.assertIn("if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'", workflow)
+        self.assertIn('if [ "$ACTOR" = "dependabot[bot]" ]; then', workflow)
+        self.assertIn('test "$BRANCH_RESULT" = "skipped"', workflow)
+        self.assertIn('test "$BRANCH_RESULT" = "success"', workflow)
+        self.assertIn("if: github.event_name == 'pull_request'", workflow)
+        self.assertIn("commit-message-policy", workflow)
+
+
 class CommitMessageTests(unittest.TestCase):
     def test_valid_subjects(self):
         for message in (
