@@ -38,7 +38,7 @@ class BranchNameTests(unittest.TestCase):
             "master", "agent/issue-1-task", "feature/issue-1-task",
             "feat/add-feed", "feat/issue-task", "feat/issue-1",
             "feat/issue-1_Add-feed", "Feat/issue-1-task",
-            "feat/issue-1-task/extra", "feat/issue-1--task",
+            "feat/issue-1-task/extra", "feat/issue-1--task", "dependabot/issue-1-update-astro",
             "feat/issue-1-task\n",
         )
         for name in invalid:
