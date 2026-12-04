@@ -16,6 +16,18 @@ const purge = (css, html) =>
     })
   ]).process(css, { from: undefined });
 
+const purgeContent = (css, content) =>
+  postcss([
+    purgecss({
+      content,
+      safelist: {
+        standard: ["always-keep"],
+        deep: [],
+        greedy: [/data-astro-cid-/]
+      }
+    })
+  ]).process(css, { from: undefined });
+
 test("removes unused selectors while preserving referenced classes", async () => {
   const result = await purge(
     ".used{color:red}.unused{color:blue}",
@@ -25,14 +37,68 @@ test("removes unused selectors while preserving referenced classes", async () =>
   assert.doesNotMatch(result.css, /\.unused/);
 });
 
-test("preserves dynamic class alternatives visible in source", async () => {
-  const result = await purge(
-    ".is-active{display:block}.is-idle{display:none}.never-used{color:red}",
-    '<div class={active ? "is-active" : "is-idle"}></div>'
+test("preserves dynamic class alternatives visible in Astro expressions", async () => {
+  const result = await purgeContent(
+    ".is-active{display:block}.is-idle{display:none}.is-pinned{position:sticky}.never-used{color:red}",
+    [{
+      raw: '<div class:list={["is-active", isPinned ? "is-pinned" : "is-idle"]}></div>',
+      extension: "astro"
+    }]
   );
   assert.match(result.css, /\.is-active/);
   assert.match(result.css, /\.is-idle/);
+  assert.match(result.css, /\.is-pinned/);
   assert.doesNotMatch(result.css, /\.never-used/);
+});
+
+test("preserves classes assembled from source constants", async () => {
+  const result = await purgeContent(
+    ".button-primary{color:white}.button-danger{color:red}.not-referenced{color:gray}",
+    [{
+      raw: 'const primaryButtonClass = "button-primary";\n<button class={primaryButtonClass}>Publish</button>',
+      extension: "astro"
+    }]
+  );
+  assert.match(result.css, /\.button-primary/);
+  assert.doesNotMatch(result.css, /\.button-danger/);
+  assert.doesNotMatch(result.css, /\.not-referenced/);
+});
+
+test("scans Markdown and MDX content for editorial selectors", async () => {
+  const result = await purgeContent(
+    ".article-callout{border:1px solid}.article-note{font-style:italic}.unused-card{display:none}",
+    [{
+      raw: '# Article\n\n<div class="article-callout">Important</div>\n\n<div class="article-note">Note</div>',
+      extension: "mdx"
+    }]
+  );
+  assert.match(result.css, /\.article-callout/);
+  assert.match(result.css, /\.article-note/);
+  assert.doesNotMatch(result.css, /\.unused-card/);
+});
+
+test("preserves build-time CMS class names from JSON exports", async () => {
+  const result = await purgeContent(
+    ".cms-promo{display:grid}.cms-featured{font-weight:bold}.cms-stale{display:none}",
+    [{
+      raw: '{"className":"cms-promo","classes":["cms-featured"]}',
+      extension: "json"
+    }]
+  );
+  assert.match(result.css, /\.cms-promo/);
+  assert.match(result.css, /\.cms-featured/);
+  assert.doesNotMatch(result.css, /\.cms-stale/);
+});
+
+test("keeps CSS custom properties and keyframes used by retained selectors", async () => {
+  const result = await purgeContent(
+    ".hero{color:var(--brand-color);animation:fade-in 1s}@keyframes fade-in{from{opacity:0}to{opacity:1}}.unused{color:red}",
+    [{ raw: '<section class="hero"></section>', extension: "html" }]
+  );
+  assert.match(result.css, /\.hero/);
+  assert.match(result.css, /var\(--brand-color\)/);
+  assert.match(result.css, /@keyframes fade-in/);
+  assert.doesNotMatch(result.css, /\.unused/);
 });
 
 test("preserves safelisted selectors and Astro scoped selectors", async () => {
