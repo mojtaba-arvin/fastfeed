@@ -22,6 +22,9 @@ from pathlib import Path
 import sys
 Path(sys.argv[1]).write_bytes(bytes(range(256)) * 8)
 PY
+# Astro may inline all small CSS files, so the static fixture directory is not guaranteed
+# to exist even though the runtime image correctly serves the generated HTML.
+docker exec "$container" mkdir -p /usr/share/nginx/html/_astro
 for extension in webp avif woff2; do
   docker cp "$fixtures/opaque.bin" "$container:/usr/share/nginx/html/_astro/opaque.$extension" >/dev/null
 done
