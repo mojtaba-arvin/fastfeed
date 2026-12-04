@@ -38,6 +38,20 @@ The small variance in LCP is specific to this GitHub-hosted runner and starter r
 
 **Interpretation boundary:** these are lab results for one tiny starter route. They do not establish article/listing/image-heavy performance, field Core Web Vitals, INP, or CrUX p75. Do not convert the 100 Lighthouse score into a product-wide performance guarantee. The raw reports remain available in the workflow artifact linked above.
 
+## Three-route lab baseline (2026-12-04)
+
+Exact source: PR #57 head `1b5ed0e5e338525e1623f1859bd7e5a97fdcaa1d`, Build workflow run [47368455089](https://github.com/mojtaba-arvin/fastfeed/actions/runs/47368455089). Three indexable routes were sampled three times each on mobile and desktop: home, article listing, and one article detail.
+
+| Route | Mobile median LCP | Desktop median LCP | CLS / TBT | Total byte weight |
+|---|---:|---:|---:|---:|
+| Home | 906.2 ms | 246.9 ms | 0 / 0 ms | 3,664 B |
+| Article listing | 754.4 ms | 204.3 ms | 0 / 0 ms | 3,107 B |
+| Article detail | 753.7 ms | 204.5 ms | 0 / 0 ms | 3,869 B |
+
+All three routes scored 100 for Performance, Accessibility, Best Practices, and SEO in every retained sample. Median server-response-time audit values were 2–3 ms. The report artifact retains all six mobile and six desktop JSON/HTML reports.
+
+This is a three-route lab baseline, not a content-rich or image-heavy baseline: the sample article has no raster image, all three routes are static text pages, and the server is the local Lighthouse CI static server. The 404 page is intentionally noindex and is checked by the static HTML audit rather than included in indexable-page SEO scoring. These results do not establish field p75 CrUX/INP or production TTFB.
+
 ## Field measurement
 
 - Treat CrUX and Search Console Core Web Vitals reports as the source of truth for Google's field assessment.
