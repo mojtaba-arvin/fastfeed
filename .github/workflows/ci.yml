@@ -33,7 +33,11 @@ jobs:
           BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || '' }}
         run: |
-          python3 scripts/check_branch_name.py "$BRANCH_NAME"
+          if [ "$GITHUB_ACTOR" != "dependabot[bot]" ]; then
+            python3 scripts/check_branch_name.py "$BRANCH_NAME"
+          else
+            echo "Applying the narrowly scoped Dependabot automation-ref exemption."
+          fi
           if [ -z "$PR_NUMBER" ]; then
             PR_NUMBER="$(gh api "repos/$GH_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number')"
           fi
