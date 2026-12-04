@@ -21,6 +21,18 @@ class BranchNameTests(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 self.assertTrue(valid_branch(f"{prefix}/issue-42-add-feed-reader"))
 
+    def test_dependabot_refs_remain_invalid_for_human_authored_branches(self):
+        self.assertFalse(valid_branch("dependabot/github_actions/actions/setup-python-7.1.0"))
+        self.assertFalse(valid_branch("dependabot/github_actions/actions/upload-artifact-7.0.2"))
+
+    def test_workflows_exempt_only_the_dependabot_bot_from_branch_name_validation(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        governance = (ROOT / ".github/workflows/validate-governance.yml").read_text(encoding="utf-8")
+        self.assertIn('if [ "$GITHUB_ACTOR" != "dependabot[bot]" ]; then', ci)
+        self.assertIn("if: github.actor != 'dependabot[bot]'", governance)
+        self.assertIn('python3 scripts/check_branch_name.py "$BRANCH_NAME"', ci)
+        self.assertIn('python3 scripts/check_branch_name.py "$BRANCH_NAME"', governance)
+
     def test_branch_cli_exit_codes(self):
         good = subprocess.run(
             [sys.executable, str(ROOT / "scripts/check_branch_name.py"), "feat/issue-42-add-feed-reader"],
