@@ -126,7 +126,7 @@ Three production-build mobile Lighthouse samples reported:
 - One cold sample had 252.5 ms TBT and Performance 95; the other two had 0 ms TBT and Performance 100.
 - Lighthouse total byte weight reported 2,296 bytes.
 
-The favicon 404 found in an earlier run was fixed. Console errors are now blocking. These are lab metrics on one small starter route. TBT is not INP, lab data is not field CrUX, and no real-user Core Web Vitals claim is made. Desktop profile and field-data work remain in #20.
+The favicon 404 found in an earlier run was fixed. Console errors are now blocking. On foundation head `0409db92bc88a0d0532c53ea571f42221e5e3e97`, both the three-sample mobile and three-sample desktop Lighthouse CI steps completed successfully in PR run [47127454640](https://github.com/mojtaba-arvin/fastfeed/actions/runs/47127454640). The desktop report artifact was retained, but its detailed score/metric extraction and comparison against representative routes remain open in #20. These are lab metrics on one small starter route. TBT is not INP, lab data is not field CrUX, and no real-user Core Web Vitals claim is made.
 
 ## 6. Recommended production pipeline
 
@@ -151,7 +151,7 @@ The following work is intentionally split by independent concern. Existing issue
 | HTML minification and CSS inlining comparison | #25 | `test/issue-25-html-and-classname-benchmarks` | CSS, images, HTTP compression |
 | Responsive image/Sharp pipeline | #26 | `perf/issue-26-responsive-image-pipeline` | CSS, HTML, CMS source investigation |
 | Brotli/gzip/cache/header end-to-end delivery | #27 | `test/issue-27-http-compression-verification` | CSS, HTML, images |
-| Lighthouse mobile/desktop and field Core Web Vitals | #20 | `docs/issue-20-define-performance-measurement` | All build optimizations; integrate their artifacts as they land |
+| Lighthouse lab and field Core Web Vitals | #20 | `docs/issue-20-define-performance-measurement` | Mobile and desktop profiles both execute successfully on the exact foundation head; desktop report analysis, representative routes, and field CrUX/Search Console data remain open |
 | Performance budgets and CI enforcement | #6 | `test/issue-6-test-performance-budget-checker` and `perf/issue-6-enforce-performance-budgets` | Can define budget format in parallel; final thresholds depend on representative route baselines |
 | Content schema, SEO, accessibility and static routes | #7 | `test/issue-7-test-static-html-audit` / `feat/issue-7-validate-static-seo-accessibility` | CSS, HTML, image and CMS investigation |
 | WordPress GraphQL source parity decision | #29 | `feat/issue-29-wordpress-content-ingestion-evaluation` | All performance work; must not block static pipeline work |
