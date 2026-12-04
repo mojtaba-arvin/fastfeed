@@ -15,6 +15,7 @@
     "test:css-optimization": "node --test tests/css-optimization.test.mjs",
     "test:asset-measurement": "node --test tests/measure-static-assets.test.mjs",
     "measure:assets": "node scripts/measure_static_assets.mjs dist",
+    "test:delivery": "bash scripts/check_delivery_headers.sh",
     "lhci": "lhci autorun",
     "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.cjs"
   },
