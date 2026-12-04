@@ -23,7 +23,7 @@ Open `http://localhost:8080`.
 
 ## Reproducibility status
 
-The Astro foundation is now merged into `main` and provides the committed `package.json` and `package-lock.json` required by this image. The Docker build uses `npm ci` from that lockfile; it must fail rather than fall back to a mutable install if the manifest or lockfile is missing. The exact-head Docker CI must build the image and smoke-test its HTTP response and security headers before this deployment slice is accepted.
+The Astro foundation is now merged into `main` and provides the committed `package.json` and `package-lock.json` required by this image. The Docker build uses `npm ci` from that lockfile; it must fail rather than fall back to a mutable install if the manifest or lockfile is missing. The exact-head Docker CI builds the image and verifies gzip negotiation, `Vary: Accept-Encoding`, HTML revalidation, ETag-based 304 responses for HTML and fingerprinted CSS, immutable asset caching, and the absence of recompression for an image fixture. It records repeated identity/gzip transfer sizes and request timings; those measurements are diagnostic, not a production capacity claim. The local Nginx image intentionally provides gzip fallback only; Brotli remains a production-edge/CDN responsibility and must be verified against the deployed origin.
 
 ## Production deployment
 
