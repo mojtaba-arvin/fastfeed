@@ -23,6 +23,7 @@ jobs:
         with:
           python-version: "3.x"
       - name: Validate PR head branch
+        if: github.actor != 'dependabot[bot]'
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         run: python3 scripts/check_branch_name.py "$BRANCH_NAME"
