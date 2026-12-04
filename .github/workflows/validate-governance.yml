@@ -13,7 +13,7 @@ permissions:
 jobs:
   branch-policy:
     name: branch-policy
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,11 +61,11 @@ jobs:
     steps:
       - name: Require all governance jobs to pass
         env:
-          ACTOR: ${{ github.actor }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login || '' }}
           BRANCH_RESULT: ${{ needs.branch-policy.result }}
           COMMIT_RESULT: ${{ needs.commit-message-policy.result }}
         run: |
-          if [ "$ACTOR" = "dependabot[bot]" ]; then
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
             test "$BRANCH_RESULT" = "skipped"
           else
             test "$BRANCH_RESULT" = "success"
