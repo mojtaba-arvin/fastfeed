@@ -32,7 +32,7 @@ export default defineConfig({
   compressHTML: true,
   build: {
     format: "directory",
-    inlineStylesheets: "auto",
+    inlineStylesheets: "never",
     sourcemap: false,
     minify: "terser",
     cssMinify: "lightningcss",
