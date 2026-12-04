@@ -23,7 +23,7 @@ Open `http://localhost:8080`.
 
 ## Reproducibility status
 
-The Docker build uses `npm ci` from the committed `package-lock.json`. The build context must include both `package.json` and `package-lock.json`; do not fall back to `npm install` when the lockfile is absent. The Docker PR depends on the Astro foundation PR that introduces the manifest and lockfile. CI must verify the exact merged base before this deployment PR can be accepted.
+The Astro foundation is now merged into `main` and provides the committed `package.json` and `package-lock.json` required by this image. The Docker build uses `npm ci` from that lockfile; it must fail rather than fall back to a mutable install if the manifest or lockfile is missing. The exact-head Docker CI must build the image and smoke-test its HTTP response and security headers before this deployment slice is accepted.
 
 ## Production deployment
 
