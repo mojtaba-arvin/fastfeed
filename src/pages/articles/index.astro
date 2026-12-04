@@ -1,0 +1,43 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const articles = (await getCollection("articles", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(date);
+---
+<BaseLayout
+  title="Articles | FastFeed"
+  description="Ideas and implementation notes on fast, accessible, static-first publishing."
+  canonicalPath="/articles/"
+>
+  <main id="main" class="content-shell">
+    <p class="breadcrumbs"><a href="/">Home</a> / Articles</p>
+    <h1 class="page-heading">Articles</h1>
+    <p class="page-intro">Publishing notes, architecture decisions, and practical performance engineering.</p>
+
+    {articles.length > 0 ? (
+      <div class="article-list">
+        {articles.map((article) => (
+          <article class="article-card">
+            <p class="article-meta">
+              <time datetime={article.data.pubDate.toISOString()}>{formatDate(article.data.pubDate)}</time>
+              <span> · {article.data.author}</span>
+            </p>
+            <h2><a href={`/articles/${article.id}/`}>{article.data.title}</a></h2>
+            <p>{article.data.description}</p>
+            {article.data.tags.length > 0 && (
+              <ul class="article-tags" aria-label="Article topics">
+                {article.data.tags.map((tag) => <li>{tag}</li>)}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p>No articles have been published yet.</p>
+    )}
+  </main>
+</BaseLayout>
