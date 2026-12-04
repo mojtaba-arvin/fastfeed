@@ -25,6 +25,8 @@ jobs:
           node-version: "22.23.4"
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
+      # The merged Astro foundation owns package.json and package-lock.json on main.
+      # Keep the install immutable so the measured production output is reproducible.
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Build production output
