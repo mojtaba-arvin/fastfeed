@@ -39,7 +39,7 @@ python3 scripts/check_branch_name.py "$(git branch --show-current)"
 
 The GitHub Actions workflow validates the actual PR head branch after a PR is opened or updated. This is PR-time validation; it does not prevent arbitrary branch/ref creation.
 
-GitHub-generated automation refs, if ever used, remain outside the human validator. A CI exemption may be added only for a specifically identified GitHub bot and must not broaden the validator's accepted names.
+GitHub-generated automation refs remain outside the human validator. The PR workflows exempt only the exact `dependabot[bot]` actor from the human branch-name check; commit-message validation and governance tests still run. Every other actor, including a human pushing to a `dependabot/*` ref, remains subject to the canonical pattern. This exception does not broaden the validator's accepted names.
 
 ## Legacy refs and ownership
 
