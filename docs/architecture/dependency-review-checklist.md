@@ -12,7 +12,7 @@ Use this checklist for every direct or indirect production dependency proposal a
 - [ ] Direct and transitive dependency counts are recorded before and after the change.
 - [ ] Browser bundle impact is measured for client-side dependencies; server/build-only dependencies are not misreported as browser bytes.
 - [ ] No existing Astro/Vite stage performs the same optimization.
-- [ ] CI proves a clean production build and relevant behavior.
+- [ ] CI proves a clean production build and relevant behavior on the exact proposed commit and current target base.
 - [ ] A removal or rollback path is documented.
 
 ## Candidate decisions
