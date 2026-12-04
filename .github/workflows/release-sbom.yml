@@ -1,0 +1,45 @@
+name: Release SBOM
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-sbom-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sbom:
+    name: generate-and-verify-sbom
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23.4"
+      - name: Install locked dependency graph
+        run: npm ci --no-audit --no-fund
+      - name: Generate CycloneDX SBOM
+        run: npm sbom --sbom-format=cyclonedx > "$RUNNER_TEMP/fastfeed-sbom.cdx.json"
+      - name: Validate SBOM identity and contents
+        run: python3 scripts/verify_sbom.py "$RUNNER_TEMP/fastfeed-sbom.cdx.json"
+      - name: Retain SBOM as workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fastfeed-sbom-${{ github.sha }}
+          path: "$RUNNER_TEMP/fastfeed-sbom.cdx.json"
+          if-no-files-found: error
+          retention-days: 90
+      - name: Attach SBOM to published release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/fastfeed-sbom.cdx.json" --clobber
