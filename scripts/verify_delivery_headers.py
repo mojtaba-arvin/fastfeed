@@ -62,9 +62,11 @@ def main() -> None:
     require(not_modified == 304, f"ETag revalidation returned {not_modified}, expected 304")
 
     html_text = html.decode("utf-8")
-    css_matches = re.findall(r"""(?:href|src)=["']([^"']+\.css(?:\?[^"']*)?)["']""", html_text)
+    css_matches = re.findall(r"""(?:href|src)=["'](/_astro/[^"']+\.css(?:\?[^"']*)?)["']""", html_text)
     require(bool(css_matches), "built HTML did not reference a fingerprinted CSS asset")
     css_path = urlsplit(css_matches[0]).path
+    require(bool(re.search(r"\.[A-Za-z0-9_-]{6,}\.css$", css_path)),
+            f"CSS asset path is not content-fingerprinted: {css_path}")
     css_status, css_headers, _ = request(base, css_path, {"Accept-Encoding": "gzip"})
     require(css_status == 200, f"CSS asset status was {css_status}")
     css_cache = values(css_headers, "Cache-Control")
