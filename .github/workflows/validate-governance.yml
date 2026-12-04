@@ -13,13 +13,13 @@ permissions:
 jobs:
   branch-policy:
     name: branch-policy
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
       - name: Validate PR head branch
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
       - name: Validate PR title and every commit subject
@@ -61,8 +61,13 @@ jobs:
     steps:
       - name: Require all governance jobs to pass
         env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login || '' }}
           BRANCH_RESULT: ${{ needs.branch-policy.result }}
           COMMIT_RESULT: ${{ needs.commit-message-policy.result }}
         run: |
-          test "$BRANCH_RESULT" = "success"
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            test "$BRANCH_RESULT" = "skipped"
+          else
+            test "$BRANCH_RESULT" = "success"
+          fi
           test "$COMMIT_RESULT" = "success"
