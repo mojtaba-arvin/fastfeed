@@ -25,6 +25,33 @@ Initial collection policy:
 
 Lighthouse CI supports static output directories, repeated runs, assertions, budgets, and report collection. Its temporary public report storage is public to anyone with the report URL; do not upload private preview content or sensitive traces there. Prefer self-hosted report storage if persistent history or access control is required.
 
+## Latest lab baseline snapshot (2026-12-04)
+
+Exact source: main commit `182d334c75048a26eb998b483d8d37dfc43a8d6a`, Build workflow run [47366479304](https://github.com/mojtaba-arvin/fastfeed/actions/runs/47366479304). The retained artifact contains three mobile and three desktop Lighthouse JSON/HTML reports for the single starter route `/`.
+
+| Profile | Category scores (Performance / Accessibility / Best Practices / SEO) | Median LCP | Median CLS | Median TBT | Other |
+|---|---|---:|---:|---:|---|
+| Mobile, 3 samples | 100 / 100 / 100 / 100 | 754.0 ms (754.0–754.2) | 0 | 0 ms (range 0–72.9 ms) | Median total byte weight 2,729 B |
+| Desktop, 3 samples | 100 / 100 / 100 / 100 | 205.1 ms (204.9–205.8) | 0 | 0 ms | — |
+
+The small variance in LCP is specific to this GitHub-hosted runner and starter route. The mobile first sample recorded 72.9 ms TBT while the other two recorded 0 ms; report the distribution rather than hiding the outlier. Desktop TBT was 0 ms in all three samples.
+
+**Interpretation boundary:** these are lab results for one tiny starter route. They do not establish article/listing/image-heavy performance, field Core Web Vitals, INP, or CrUX p75. Do not convert the 100 Lighthouse score into a product-wide performance guarantee. The raw reports remain available in the workflow artifact linked above.
+
+## Three-route lab baseline (2026-12-04)
+
+Exact source: PR #57 head `1b5ed0e5e338525e1623f1859bd7e5a97fdcaa1d`, Build workflow run [47368455089](https://github.com/mojtaba-arvin/fastfeed/actions/runs/47368455089). Three indexable routes were sampled three times each on mobile and desktop: home, article listing, and one article detail.
+
+| Route | Mobile median LCP | Desktop median LCP | CLS / TBT | Total byte weight |
+|---|---:|---:|---:|---:|
+| Home | 906.2 ms | 246.9 ms | 0 / 0 ms | 3,664 B |
+| Article listing | 754.4 ms | 204.3 ms | 0 / 0 ms | 3,107 B |
+| Article detail | 753.7 ms | 204.5 ms | 0 / 0 ms | 3,869 B |
+
+All three routes scored 100 for Performance, Accessibility, Best Practices, and SEO in every retained sample. Median server-response-time audit values were 2–3 ms. The report artifact retains all six mobile and six desktop JSON/HTML reports.
+
+This is a three-route lab baseline, not a content-rich or image-heavy baseline: the sample article has no raster image, all three routes are static text pages, and the server is the local Lighthouse CI static server. The 404 page is intentionally noindex and is checked by the static HTML audit rather than included in indexable-page SEO scoring. These results do not establish field p75 CrUX/INP or production TTFB.
+
 ## Field measurement
 
 - Treat CrUX and Search Console Core Web Vitals reports as the source of truth for Google's field assessment.
