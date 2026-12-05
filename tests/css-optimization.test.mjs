@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import postcss from "postcss";
 import purgecss from "@fullhuman/postcss-purgecss";
 import createScopedName from "mini-css-class-name/postcss-modules";
@@ -84,6 +85,35 @@ test("preserves safelisted selectors and Astro scoped selectors", async () => {
   assert.match(result.css, /\.always-keep/);
   assert.match(result.css, /data-astro-cid-abc123/);
   assert.doesNotMatch(result.css, /\.unused/);
+});
+
+
+test("preserves pseudo-classes and pseudo-elements for referenced selectors", async () => {
+  const result = await purgeContent(
+    ".card:hover{color:red}.card:focus-visible{outline:2px solid}.card::before{content:\"*\"}.stale:hover{color:gray}",
+    [{ raw: '<a class="card">Read article</a>', extension: "html" }]
+  );
+  assert.match(result.css, /\.card:hover/);
+  assert.match(result.css, /\.card:focus-visible/);
+  assert.match(result.css, /\.card::before/);
+  assert.doesNotMatch(result.css, /\.stale:hover/);
+});
+
+test("reduces raw, gzip, and Brotli bytes for a synthetic unused-selector fixture", async () => {
+  const unused = Array.from(
+    { length: 48 },
+    (_, index) => `.unused-${index}{color:#123456;background:#abcdef;padding:${index + 1}px;margin:${index + 2}px}`
+  ).join("");
+  const css = `.article-card{display:block;color:#17202a}.article-card:hover{color:#000}.article-card:focus-visible{outline:2px solid}${unused}`;
+  const result = await purgeContent(
+    css,
+    [{ raw: '<article class="article-card">FastFeed</article>', extension: "html" }]
+  );
+  const source = Buffer.from(css);
+  const optimized = Buffer.from(result.css);
+  assert.ok(optimized.length < source.length);
+  assert.ok(gzipSync(optimized).length < gzipSync(source).length);
+  assert.ok(brotliCompressSync(optimized).length < brotliCompressSync(source).length);
 });
 
 test("generates stable, valid, collision-free short CSS Module names", () => {
