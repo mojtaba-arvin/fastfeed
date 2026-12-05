@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import "../styles/global.css";
 import brand from "../styles/brand.module.css";
 ---
 <BaseLayout
@@ -20,10 +19,12 @@ import brand from "../styles/brand.module.css";
         FastFeed starts with lean HTML, carefully bounded assets, accessible
         interfaces, and zero unnecessary browser JavaScript.
       </p>
+      <p class="hero-action"><a href="/articles/">Explore articles</a></p>
     </section>
 
     <footer class="site-footer">
       <p>Built to make every byte earn its place.</p>
+      <a href="/articles/">Articles</a>
     </footer>
   </main>
 </BaseLayout>

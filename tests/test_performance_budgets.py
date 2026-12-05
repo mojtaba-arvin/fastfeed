@@ -60,6 +60,28 @@ class PerformanceBudgetTests(unittest.TestCase):
                 result["first_party_js_bytes"], len(inline.encode("utf-8")) + len(external.encode("utf-8"))
             )
 
+    def test_json_ld_json_and_import_map_are_not_client_javascript(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dist = Path(directory)
+            source = """<html><body>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article"}</script>
+<script type="application/json">{"config":true}</script>
+<script type="importmap">{"imports":{}}</script>
+</body></html>"""
+            (dist / "index.html").write_text(source, encoding="utf-8")
+            with patch.object(budgets, "DIST", dist):
+                result = budgets.collect()
+            self.assertEqual(result["first_party_js_bytes"], 0)
+
+    def test_module_scripts_remain_in_javascript_budget(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dist = Path(directory)
+            source = '<html><script type="module">const answer = 42;</script></html>'
+            (dist / "index.html").write_text(source, encoding="utf-8")
+            with patch.object(budgets, "DIST", dist):
+                result = budgets.collect()
+            self.assertEqual(result["first_party_js_bytes"], len("const answer = 42;"))
+
     def test_missing_dist_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             missing = Path(directory) / "dist"

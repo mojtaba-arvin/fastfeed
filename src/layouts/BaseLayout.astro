@@ -1,14 +1,20 @@
 ---
+import "../styles/global.css";
+
 interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
+  openGraphType?: "website" | "article";
+  robots?: string;
 }
 
 const {
   title,
   description,
-  canonicalPath = Astro.url.pathname
+  canonicalPath = Astro.url.pathname,
+  openGraphType = "website",
+  robots = "index,follow,max-image-preview:large"
 } = Astro.props;
 
 const canonicalUrl = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
@@ -20,9 +26,16 @@ const canonicalUrl = Astro.site ? new URL(canonicalPath, Astro.site) : undefined
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content={description} />
-    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="robots" content={robots} />
+    <meta property="og:type" content={openGraphType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <title>{title}</title>
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
