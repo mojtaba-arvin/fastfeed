@@ -2,6 +2,7 @@ module.exports = {
   ci: {
     collect: {
       staticDistDir: "./dist",
+      url: ["http://localhost/", "http://localhost/articles/", "http://localhost/articles/static-first-publishing/"],
       numberOfRuns: 3,
       settings: {
         throttlingMethod: "simulate",
