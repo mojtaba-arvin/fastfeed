@@ -47,6 +47,8 @@ jobs:
           gh api "repos/$GH_REPOSITORY/pulls/$PR_NUMBER" --jq .title > "$RUNNER_TEMP/pr-title.txt"
           python3 scripts/check_pr_messages.py "$RUNNER_TEMP/pr-commits.json" "$RUNNER_TEMP/pr-title.txt"
           python3 -m unittest discover -s tests -v
+      - name: Test optional CrUX field-data collector
+        run: node --test tests/measure-crux.test.mjs
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify resolved dependency tree
