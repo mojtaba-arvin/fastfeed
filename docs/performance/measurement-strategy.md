@@ -54,6 +54,8 @@ This is a three-route lab baseline, not a content-rich or image-heavy baseline: 
 
 ## Field measurement
 
+For a reproducible, optional CrUX p75 snapshot and a careful Search Console review procedure, see [Field Core Web Vitals collection](field-data.md). The collector is opt-in, requires an operator-supplied API key, and is tested with mocked responses only; it does not claim that this site currently has sufficient field traffic.
+
 - Treat CrUX and Search Console Core Web Vitals reports as the source of truth for Google's field assessment.
 - Evaluate the 75th percentile separately for mobile and desktop.
 - Prefer URL-level data when sufficient samples exist; otherwise understand that origin-level aggregation may hide route-specific behavior.
