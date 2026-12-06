@@ -146,19 +146,27 @@ async function measureVariant(name) {
       const url = "http://127.0.0.1:" + port + route;
       const response = await fetch(url);
       if (!response.ok) throw new Error(name + " " + route + " returned HTTP " + response.status);
-      const html = execFileSync(process.env.CHROME_BIN || "google-chrome", [
-        "--headless=new",
+      const chromeBinary = process.env.CHROME_BIN || "google-chrome";
+      const headlessShell = path.basename(chromeBinary).includes("chrome-headless-shell");
+      const chromeArgs = [
+        ...(headlessShell ? [] : ["--headless=new"]),
         "--no-sandbox",
         "--disable-dev-shm-usage",
         "--disable-gpu",
         "--disable-background-networking",
         "--disable-extensions",
+        "--disable-features=AudioServiceOutOfProcess,MediaRouter,GlobalMediaControls",
         "--no-first-run",
         "--virtual-time-budget=1500",
         "--user-data-dir=" + profile,
         "--dump-dom",
         url
-      ], { encoding: "utf8", timeout: 60000, maxBuffer: 16 * 1024 * 1024 });
+      ];
+      const html = execFileSync(chromeBinary, chromeArgs, {
+        encoding: "utf8",
+        timeout: 60000,
+        maxBuffer: 16 * 1024 * 1024
+      });
       assertRouteSemantics(route, html);
       const semanticHtml = stripCssDelivery(html);
       snapshots[route] = {

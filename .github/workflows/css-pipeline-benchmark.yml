@@ -76,20 +76,27 @@ jobs:
         run: npm run benchmark:css
       - name: Benchmark Astro inline stylesheet modes
         run: npm run benchmark:html
-      - name: Verify Chrome is available for browser validation
-        run: google-chrome --version
+      - name: Install matching Chrome Headless Shell
+        shell: bash
+        run: |
+          chrome_version="$(google-chrome --product-version)"
+          chrome_bin="$(./node_modules/.bin/browsers install "chrome-headless-shell@${chrome_version}" --format '{{path}}')"
+          test -x "$chrome_bin"
+          echo "CHROME_BIN=$chrome_bin" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$chrome_bin" >> "$GITHUB_ENV"
+          "$chrome_bin" --version
       - name: Compare browser DOM semantics across inline stylesheet variants
-        run: npm run benchmark:html:browser
+        run: dbus-run-session -- npm run benchmark:html:browser
       - name: Run Lighthouse CI for external stylesheet delivery
         env:
           FASTFEED_LHCI_DIST: artifacts/html-pipeline/never
           FASTFEED_LHCI_REPORTS: .lighthouseci/html-pipeline/never
-        run: npm run lhci:benchmark
+        run: dbus-run-session -- npm run lhci:benchmark
       - name: Run Lighthouse CI for automatic stylesheet inlining
         env:
           FASTFEED_LHCI_DIST: artifacts/html-pipeline/auto
           FASTFEED_LHCI_REPORTS: .lighthouseci/html-pipeline/auto
-        run: npm run lhci:benchmark
+        run: dbus-run-session -- npm run lhci:benchmark
       - name: Upload source-pinned HTML benchmark report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
