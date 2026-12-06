@@ -10,9 +10,17 @@ The starter currently emits zero browser JavaScript. No JavaScript minification 
 
 Compare:
 1. Astro `compressHTML: true` only.
-2. Astro output followed by `html-minifier-terser` 7.2.0 in an isolated experiment, without adding it to the production dependency graph.
+2. Astro output followed by the maintained `html-minifier` package in an isolated experiment, without adding it to the production dependency graph.
 
-Before considering the second candidate, inspect its maintenance status, transitive dependency graph, license, security advisories, and current Node 22 behavior.
+### Security and maintenance review
+
+- **Rejected: `html-minifier-terser@7.2.0`.** It is MIT-licensed, has seven direct runtime dependencies, declares Node `^14.13.1 || >=16.0.0`, and its last published npm release is approximately four years old. More importantly, the package maintainer reports in [terser/html-minifier-terser#242](https://github.com/terser/html-minifier-terser/issues/242) that every release from 5.0.0 through 7.2.0 is affected by quadratic ReDoS in custom-fragment handling under default options. Do not install or run this release in public PR CI against contributor-controlled HTML.
+- **Candidate only: `html-minifier@5.5.2`.** This is the current maintained package name/successor, MIT-licensed, ESM-only, requires Node `>=22.13`, has six direct runtime dependencies, and was published on 2026-12-03. The related [GHSA-9wmg-23wv-h297](https://github.com/advisories/GHSA-9wmg-23wv-h297) is fixed from `html-minifier@5.0.1` onward, so 5.5.2 is beyond the affected range.
+- FastFeed's benchmark workflow pins Node `22.23.4`, which satisfies the candidate's engine requirement. The application package supports Node `>=20`; therefore keep this candidate out of the main `package.json` and lockfile. If selected, install it only in an isolated benchmark step pinned to Node 22.23.4.
+- The exact 5.5.2 transitive dependency/license inventory and a fresh audit of its complete dependency graph are still required before installation. No package has been installed or added.
+- Any isolated run must bound fixture/input size and execution time, use strict custom-fragment handling and `maxInputLength` where supported, and compare semantic output. A secure package version is not a reason to run unbounded minification on untrusted input.
+
+References: [html-minifier-terser npm package](https://www.npmjs.com/package/html-minifier-terser), [html-minifier npm package](https://www.npmjs.com/package/html-minifier), [maintainer ReDoS report](https://github.com/terser/html-minifier-terser/issues/242), and [GitHub security advisory](https://github.com/advisories/GHSA-9wmg-23wv-h297).
 
 Fixtures must include:
 - Astro-generated script/style tags and module attributes;
