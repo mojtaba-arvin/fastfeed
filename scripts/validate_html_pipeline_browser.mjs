@@ -173,10 +173,72 @@ async function measureVariant(name) {
         ? await page.$eval("pre", element => element.textContent ?? "")
         : "";
       assertRouteSemantics(route, html, preText);
+      const domSnapshot = await page.evaluate(() => {
+        const preserveTags = new Set(["PRE", "CODE", "TEXTAREA", "SCRIPT", "TITLE", "SVG"]);
+        const blockDisplays = new Set(["block", "flow-root", "flex", "grid", "table", "table-row", "table-cell", "table-caption", "list-item"]);
+        const isBlockDisplay = (display) => blockDisplays.has(display) || display.startsWith("table-");
+        const isInlineElement = (node) => {
+          if (!node || node.nodeType !== Node.ELEMENT_NODE) return false;
+          const display = getComputedStyle(node).display;
+          return display !== "none" && !isBlockDisplay(display);
+        };
+        const snapshotNode = (node, preserveText = false) => {
+          if (node.nodeType === Node.COMMENT_NODE) return null;
+          if (node.nodeType === Node.TEXT_NODE) {
+            const raw = node.nodeValue ?? "";
+            if (preserveText) return { type: "text", text: raw };
+            const siblings = Array.from(node.parentNode?.childNodes ?? []);
+            const index = siblings.indexOf(node);
+            const previous = siblings.slice(0, index).reverse().find((item) => item.nodeType !== Node.COMMENT_NODE);
+            const next = siblings.slice(index + 1).find((item) => item.nodeType !== Node.COMMENT_NODE);
+            if (!raw.trim()) {
+              return isInlineElement(previous) && isInlineElement(next)
+                ? { type: "text", text: " " }
+                : null;
+            }
+            let normalized = raw.replace(/\\s+/g, " ");
+            const parent = node.parentElement;
+            if (parent && isBlockDisplay(getComputedStyle(parent).display)) {
+              const previousBlock = previous?.nodeType === Node.ELEMENT_NODE && isBlockDisplay(getComputedStyle(previous).display);
+              const nextBlock = next?.nodeType === Node.ELEMENT_NODE && isBlockDisplay(getComputedStyle(next).display);
+              if (!previous || previousBlock) normalized = normalized.replace(/^ /, "");
+              if (!next || nextBlock) normalized = normalized.replace(/ $/, "");
+            }
+            return { type: "text", text: normalized };
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) return null;
+          const tag = node.tagName.toUpperCase();
+          if (tag === "STYLE") return null;
+          if (tag === "LINK" && (node.getAttribute("rel") ?? "").toLowerCase().split(/\\s+/).includes("stylesheet")) return null;
+          const attributes = Array.from(node.attributes).map((attribute) => {
+            let value = attribute.value;
+            if (tag === "META" && attribute.name.toLowerCase() === "content" &&
+                (node.getAttribute("name") ?? "").toLowerCase() === "viewport") {
+              value = value.split(",").map((part) => part.trim()).join(",");
+            }
+            return [attribute.name.toLowerCase(), value];
+          }).sort((left, right) => left[0].localeCompare(right[0]));
+          const preserveChildren = preserveText || preserveTags.has(tag);
+          return {
+            type: "element",
+            tag: tag.toLowerCase(),
+            attributes,
+            children: Array.from(node.childNodes)
+              .map((child) => snapshotNode(child, preserveChildren))
+              .filter(Boolean)
+          };
+        };
+        const doctype = document.doctype
+          ? { name: document.doctype.name, publicId: document.doctype.publicId, systemId: document.doctype.systemId }
+          : null;
+        return JSON.stringify({ doctype, root: snapshotNode(document.documentElement) });
+      });
       const semanticHtml = stripCssDelivery(html);
       snapshots[route] = {
         sha256: createHash("sha256").update(semanticHtml).digest("hex"),
-        html: semanticHtml
+        html: semanticHtml,
+        domSnapshot,
+        domSha256: createHash("sha256").update(domSnapshot).digest("hex")
       };
     }
     await page.close();
@@ -383,21 +445,34 @@ async function runHtmlMinifierExperiment(neverSnapshots) {
       const original = neverSnapshots[route];
       const minified = minifierSnapshots?.[route];
       routeReports[route] = {
-        semanticEquivalent: Boolean(original && minified && original.html === minified.html),
+        semanticEquivalent: Boolean(original && minified && original.domSnapshot === minified.domSnapshot),
+        serializationChanged: Boolean(original && minified && original.html !== minified.html),
         originalSha256: original?.sha256 ?? null,
-        minifierSha256: minified?.sha256 ?? null
+        minifierSha256: minified?.sha256 ?? null,
+        originalDomSha256: original?.domSha256 ?? null,
+        minifierDomSha256: minified?.domSha256 ?? null
       };
     }
     const semanticEquivalent = !semanticError &&
       Object.values(routeReports).every((route) => route.semanticEquivalent);
     const licenseClear = packageMetadata.license === "MIT" && missingLicensePackages.length === 0;
     const auditClear = auditStatus === "clean";
-    const compressedSavings = delta.coldTraversal.gzip < 0 || delta.coldTraversal.brotli < 0;
+    const materialSavingsThresholdPercent = 1;
+    const savingsPercent = {
+      gzip: originalVisits.coldTraversal.total.gzip > 0
+        ? (-delta.coldTraversal.gzip / originalVisits.coldTraversal.total.gzip) * 100
+        : 0,
+      brotli: originalVisits.coldTraversal.total.brotli > 0
+        ? (-delta.coldTraversal.brotli / originalVisits.coldTraversal.total.brotli) * 100
+        : 0
+    };
+    const materialSavings = savingsPercent.gzip >= materialSavingsThresholdPercent ||
+      savingsPercent.brotli >= materialSavingsThresholdPercent;
     const recommendation = !semanticEquivalent
       ? "reject_semantic_regression"
       : (!licenseClear || !auditClear)
         ? "do_not_adopt_pending_license_or_security_review"
-        : compressedSavings
+        : materialSavings
           ? "candidate_for_manual_review"
           : "retain_astro_native";
 
@@ -423,6 +498,7 @@ async function runHtmlMinifierExperiment(neverSnapshots) {
       },
       dependencyGraph: {
         packageCount: resolvedPackages.length,
+        optionalPackageCount: auditReport?.metadata?.dependencies?.optional ?? null,
         lockfileSha256: lockSha256,
         auditStatus,
         vulnerabilityCounts,
@@ -436,7 +512,14 @@ async function runHtmlMinifierExperiment(neverSnapshots) {
       },
       routes: routeReports,
       semanticEquivalent,
+      semanticComparison: "Browser DOM tree with sorted attributes; text whitespace normalized outside pre/code/textarea/script/title/svg; viewport meta comma spacing normalized; stylesheet delivery excluded.",
       semanticError,
+      materialSavingsThresholdPercent,
+      savingsPercent,
+      materialSavings,
+      serializationChangedRoutes: Object.entries(routeReports)
+        .filter(([, route]) => route.serializationChanged)
+        .map(([route]) => route),
       original: {
         coldTraversal: originalVisits.coldTraversal.total,
         warmRepeatTraversal: originalVisits.warmRepeatTraversal.total
@@ -466,8 +549,9 @@ async function runHtmlMinifierExperiment(neverSnapshots) {
         "- Missing license metadata: " + missingLicensePackages.length,
         "- Dependency lock SHA-256: " + report.dependencyGraph.lockfileSha256,
         "- npm audit: " + auditStatus + " (" + vulnerabilityTotal + " reported vulnerabilities)",
-        "- Browser semantic equivalence: **" + report.semanticEquivalent + "**",
+        "- Browser DOM semantic equivalence: **" + report.semanticEquivalent + "**",
         "- Cold traversal delta, gzip/Brotli: " + delta.coldTraversal.gzip + " B / " + delta.coldTraversal.brotli + " B",
+        "- Cold savings: " + savingsPercent.gzip.toFixed(3) + "% gzip / " + savingsPercent.brotli.toFixed(3) + "% Brotli (material threshold: " + materialSavingsThresholdPercent + "%)",
         "- Warm traversal delta, gzip/Brotli: " + delta.warmRepeatTraversal.gzip + " B / " + delta.warmRepeatTraversal.brotli + " B",
         "- Recommendation: **" + report.recommendation + "**",
         "- Production dependency/default changed: **no**",
