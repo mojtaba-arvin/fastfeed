@@ -1,9 +1,10 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { shouldIncludeArticle } from "../../lib/article-visibility.mjs";
 
 export async function getStaticPaths() {
-  const articles = await getCollection("articles", ({ data }) => !data.draft);
+  const articles = await getCollection("articles", ({ data }) => shouldIncludeArticle(data));
   return articles.map((entry) => ({
     params: { slug: entry.id },
     props: { entry }
