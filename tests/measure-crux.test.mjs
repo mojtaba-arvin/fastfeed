@@ -17,12 +17,13 @@ const period = {
 };
 const fullRecord = {
   record: {
-    key: { url },
+    key: { url, formFactor: "PHONE" },
     collectionPeriod: period,
     metrics: {
       largest_contentful_paint: { percentiles: { p75: "2400" } },
       interaction_to_next_paint: { percentiles: { p75: "180" } },
-      cumulative_layout_shift: { percentiles: { p75: "0.04" } }
+      cumulative_layout_shift: { percentiles: { p75: "0.04" } },
+      experimental_time_to_first_byte: { percentiles: { p75: "620" } }
     }
   }
 };
@@ -55,7 +56,7 @@ test("URL-level query records PHONE p75 values and never exposes the API key", a
   assert.deepEqual(requestBody, {
     url,
     formFactor: "PHONE",
-    metrics: ["largest_contentful_paint", "interaction_to_next_paint", "cumulative_layout_shift"]
+    metrics: ["largest_contentful_paint", "interaction_to_next_paint", "cumulative_layout_shift", "experimental_time_to_first_byte"]
   });
   assert.equal(report.status, "available");
   assert.equal(report.generatedAt, generatedAt);
@@ -64,7 +65,8 @@ test("URL-level query records PHONE p75 values and never exposes the API key", a
   assert.deepEqual(report.metrics, {
     lcp: { p75: 2400, unit: "ms" },
     inp: { p75: 180, unit: "ms" },
-    cls: { p75: 0.04, unit: "unitless" }
+    cls: { p75: 0.04, unit: "unitless" },
+    ttfb: { p75: 620, unit: "ms" }
   });
   assert.equal(JSON.stringify(report).includes(apiKey), false);
 });
@@ -81,7 +83,7 @@ test("origin-level DESKTOP query remains explicitly origin-scoped", async () => 
       requestBody = JSON.parse(init.body);
       return response(200, {
         record: {
-          key: { origin },
+          key: { origin, formFactor: "DESKTOP" },
           collectionPeriod: period,
           metrics: { largest_contentful_paint: { percentiles: { p75: 2100 } } }
         }
@@ -91,7 +93,7 @@ test("origin-level DESKTOP query remains explicitly origin-scoped", async () => 
   assert.deepEqual(requestBody, {
     origin,
     formFactor: "DESKTOP",
-    metrics: ["largest_contentful_paint", "interaction_to_next_paint", "cumulative_layout_shift"]
+    metrics: ["largest_contentful_paint", "interaction_to_next_paint", "cumulative_layout_shift", "experimental_time_to_first_byte"]
   });
   assert.equal(report.query.scope, "origin");
   assert.equal(report.reportedKey, origin);
@@ -99,6 +101,7 @@ test("origin-level DESKTOP query remains explicitly origin-scoped", async () => 
   assert.equal(report.metrics.lcp.p75, 2100);
   assert.equal(report.metrics.inp.p75, null);
   assert.equal(report.metrics.cls.p75, null);
+    assert.equal(report.metrics.ttfb.p75, null);
 });
 
 test("404 and empty records are reported as insufficient data, not a pass", async () => {
@@ -113,6 +116,7 @@ test("404 and empty records are reported as insufficient data, not a pass", asyn
     assert.equal(report.metrics.lcp.p75, null);
     assert.equal(report.metrics.inp.p75, null);
     assert.equal(report.metrics.cls.p75, null);
+    assert.equal(report.metrics.ttfb.p75, null);
     assert.ok(report.reason);
   }
 });
@@ -154,4 +158,37 @@ test("non-404 API failures stop without leaking request credentials", async () =
       return true;
     }
   );
+});
+
+test("mismatched response scope or form factor is rejected without reporting metrics", () => {
+  const report = normalizeCruxResponse({
+    record: {
+      key: { origin, formFactor: "DESKTOP" },
+      collectionPeriod: period,
+      metrics: fullRecord.record.metrics
+    }
+  }, { scope: "url", target: url, formFactor: "PHONE" }, generatedAt);
+  assert.equal(report.status, "scope_mismatch");
+  assert.equal(report.reportedKey, origin);
+  assert.equal(report.reportedFormFactor, "DESKTOP");
+  assert.equal(report.metrics.lcp.p75, null);
+  assert.equal(report.metrics.inp.p75, null);
+  assert.equal(report.metrics.cls.p75, null);
+  assert.equal(report.metrics.ttfb.p75, null);
+});
+
+test("CrUX URL normalization is preserved and does not lose URL-level provenance", () => {
+  const normalizedUrl = "https://fastfeed.example/articles/field-data";
+  const normalization = { originalUrl: url, normalizedUrl };
+  const report = normalizeCruxResponse({
+    record: {
+      key: { url: normalizedUrl, formFactor: "PHONE" },
+      collectionPeriod: period,
+      metrics: fullRecord.record.metrics
+    },
+    urlNormalizationDetails: normalization
+  }, { scope: "url", target: url, formFactor: "PHONE" }, generatedAt);
+  assert.equal(report.status, "available");
+  assert.equal(report.reportedKey, normalizedUrl);
+  assert.deepEqual(report.urlNormalizationDetails, normalization);
 });

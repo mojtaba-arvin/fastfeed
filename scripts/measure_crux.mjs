@@ -7,7 +7,8 @@ const FORM_FACTORS = new Set(["PHONE", "DESKTOP"]);
 const METRICS = [
   ["lcp", "largest_contentful_paint", "ms"],
   ["inp", "interaction_to_next_paint", "ms"],
-  ["cls", "cumulative_layout_shift", "unitless"]
+  ["cls", "cumulative_layout_shift", "unitless"],
+  ["ttfb", "experimental_time_to_first_byte", "ms"]
 ];
 
 export const USAGE = [
@@ -101,6 +102,35 @@ export function normalizeCruxResponse(payload, query, generatedAt = new Date().t
       reason: "No CrUX record is available for this exact scope and form factor.",
       collectionPeriod: null,
       reportedKey: null,
+      reportedFormFactor: null,
+      urlNormalizationDetails: null,
+      metrics: emptyMetrics()
+    };
+  }
+
+  const reportedKey = record.key?.[query.scope] ?? null;
+  const reportedFormFactor = record.key?.formFactor ?? null;
+  const urlNormalizationDetails = payload?.urlNormalizationDetails ?? null;
+  const urlMatches = reportedKey === query.target ||
+    (query.scope === "url" &&
+      urlNormalizationDetails?.originalUrl === query.target &&
+      urlNormalizationDetails?.normalizedUrl === reportedKey);
+  const collectionPeriod = record.collectionPeriod?.firstDate && record.collectionPeriod?.lastDate
+    ? { firstDate: record.collectionPeriod.firstDate, lastDate: record.collectionPeriod.lastDate }
+    : null;
+
+  if (!urlMatches || reportedFormFactor !== query.formFactor) {
+    return {
+      schemaVersion: 1,
+      source: "Chrome UX Report API",
+      generatedAt,
+      query: { scope: query.scope, target: query.target, formFactor: query.formFactor },
+      status: "scope_mismatch",
+      reason: "CrUX returned a record key that does not match the requested URL/origin and form factor.",
+      collectionPeriod,
+      reportedKey,
+      reportedFormFactor,
+      urlNormalizationDetails,
       metrics: emptyMetrics()
     };
   }
@@ -116,9 +146,6 @@ export function normalizeCruxResponse(payload, query, generatedAt = new Date().t
     : availableCount > 0
       ? "partial"
       : "insufficient_data";
-  const collectionPeriod = record.collectionPeriod?.firstDate && record.collectionPeriod?.lastDate
-    ? { firstDate: record.collectionPeriod.firstDate, lastDate: record.collectionPeriod.lastDate }
-    : null;
 
   return {
     schemaVersion: 1,
@@ -126,10 +153,12 @@ export function normalizeCruxResponse(payload, query, generatedAt = new Date().t
     generatedAt,
     query: { scope: query.scope, target: query.target, formFactor: query.formFactor },
     status,
-    ...(status === "partial" ? { reason: "CrUX returned only a subset of the requested Core Web Vitals metrics." } : {}),
-    ...(status === "insufficient_data" ? { reason: "The CrUX record contains none of the requested Core Web Vitals percentiles." } : {}),
+    ...(status === "partial" ? { reason: "CrUX returned only a subset of the requested metrics." } : {}),
+    ...(status === "insufficient_data" ? { reason: "The CrUX record contains none of the requested metric percentiles." } : {}),
     collectionPeriod,
-    reportedKey: record.key?.[query.scope] ?? null,
+    reportedKey,
+    reportedFormFactor,
+    urlNormalizationDetails,
     metrics
   };
 }

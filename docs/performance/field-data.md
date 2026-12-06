@@ -9,6 +9,7 @@ The repository includes a dependency-free Node.js collector for the CrUX API. It
 - LCP (`largest_contentful_paint`, milliseconds)
 - INP (`interaction_to_next_paint`, milliseconds)
 - CLS (`cumulative_layout_shift`, unitless)
+- TTFB (`experimental_time_to_first_byte`, milliseconds; diagnostic only, not a Core Web Vital)
 
 The collector deliberately does not convert TBT into INP and does not infer a Core Web Vitals pass/fail assessment.
 
@@ -41,11 +42,11 @@ To retain a report, use a new output path (the command refuses to overwrite an e
 node scripts/measure_crux.mjs --url https://www.example.com/articles/example/ --form-factor PHONE --output evidence/crux-url-phone.json
 ```
 
-The report records the requested scope, form factor, the key returned by CrUX, the collection period, and each available p75 value. The API key is not copied into the report. A `404` or a successful response without a record is reported as `insufficient_data`; a response with only some metrics is `partial`. Neither state is a pass. Other HTTP failures exit non-zero.
+The report records the requested scope, form factor, the key and form factor returned by CrUX, any URL normalization details, the collection period, and each available p75 value. The API key is not copied into the report. A `404` or a successful response without a record is reported as `insufficient_data`; a response with only some metrics is `partial`; a response whose returned URL/origin or form factor does not match the request is `scope_mismatch` and its metrics are withheld. None of these states is a pass. Other HTTP failures exit non-zero.
 
 URL and origin requests are explicit and independent. If a URL has insufficient data, query its origin separately and label the result as origin-level. Never copy origin-level p75 values into a URL-level record or imply that the origin represents every route equally.
 
-The CrUX API's collection window is trailing field data, not a synthetic CI run. Retain the report with its source commit, query scope, form factor, and retrieval timestamp when comparing observations. Repeat observations over time; do not treat one retrieval as a stable regression or improvement.
+The CrUX API uses a 28-day rolling aggregation window and updates daily; its returned first/last dates are retained in the report. A newly launched URL may have less than 28 days of data. This is trailing field data, not a synthetic CI run. Retain the report with its source commit, query scope, form factor, and retrieval timestamp when comparing observations. Repeat observations over time; do not treat one retrieval as a stable regression or improvement.
 
 ## Google Search Console corroboration
 
