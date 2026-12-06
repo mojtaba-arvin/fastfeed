@@ -31,5 +31,21 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build production output
         run: npm run build
+      - name: Verify Chrome is available
+        run: google-chrome --version
+      - name: Run Lighthouse CI (mobile)
+        run: npm run lhci
+      - name: Run Lighthouse CI (desktop)
+        run: npm run lhci:desktop
       - name: Enforce transfer budgets
         run: python3 scripts/check_performance_budgets.py
+      - name: Retain Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports-${{ github.sha }}
+          path: |
+            .lighthouseci/reports/
+            .lighthouseci/desktop-reports/
+          if-no-files-found: warn
+          retention-days: 30
