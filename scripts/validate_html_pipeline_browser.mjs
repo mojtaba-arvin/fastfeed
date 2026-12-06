@@ -78,7 +78,7 @@ function stripCssDelivery(html) {
     .trim();
 }
 
-function assertRouteSemantics(route, html) {
+function assertRouteSemantics(route, html, preText = "") {
   if (!/<html\b[^>]*\blang="en"/i.test(html)) {
     throw new Error(route + ": missing document language");
   }
@@ -102,12 +102,10 @@ function assertRouteSemantics(route, html) {
   }
 
   if (route === "/articles/benchmark-long-form/") {
-    const pre = html.match(/<pre\b[^>]*>([\s\S]*?)<\/pre>/i)?.[1] ?? "";
-    if (!pre.includes('  return "  preserve spaces  ";')) {
+    if (!preText.includes('  return "  preserve spaces  ";')) {
       throw new Error(route + ": whitespace-sensitive code block changed");
     }
   }
-
   if (route === "/articles/benchmark-rtl-accessibility/") {
     if (!/dir="rtl"/i.test(html) || !/lang="fa"/i.test(html) || !/[\u0600-\u06FF]/u.test(html)) {
       throw new Error(route + ": Persian RTL content was not preserved");
@@ -169,7 +167,10 @@ async function measureVariant(name) {
         throw new Error(name + " " + route + " browser navigation failed: " + (navigation?.status() ?? "no response"));
       }
       const html = await page.content();
-      assertRouteSemantics(route, html);
+      const preText = route === "/articles/benchmark-long-form/"
+        ? await page.$eval("pre", element => element.textContent ?? "")
+        : "";
+      assertRouteSemantics(route, html, preText);
       const semanticHtml = stripCssDelivery(html);
       snapshots[route] = {
         sha256: createHash("sha256").update(semanticHtml).digest("hex"),
