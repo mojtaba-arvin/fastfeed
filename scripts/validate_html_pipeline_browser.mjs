@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, mkdtempSync, rmSync, statSync, writeFileSync, appendFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, appendFileSync } from "node:fs";
 import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { measureHtmlDirectory, simulateRouteVisits } from "./benchmark_html_pipeline.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const variantsRoot = path.join(repositoryRoot, "artifacts", "html-pipeline");
@@ -186,9 +188,326 @@ async function measureVariant(name) {
   return snapshots;
 }
 
+
+function htmlFilesUnder(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const absolute = path.join(directory, entry.name);
+    return entry.isDirectory() ? htmlFilesUnder(absolute) : [absolute];
+  }).filter((file) => file.endsWith(".html")).sort();
+}
+
+function metricDelta(after, before) {
+  return {
+    raw: after.raw - before.raw,
+    gzip: after.gzip - before.gzip,
+    brotli: after.brotli - before.brotli
+  };
+}
+
+async function runHtmlMinifierExperiment(neverSnapshots) {
+  const enabled = process.env.GITHUB_ACTIONS === "true" && (
+    process.env.GITHUB_HEAD_REF === "perf/issue-25-benchmark-maintained-html-minifier" ||
+    process.env.FASTFEED_RUN_HTML_MINIFIER_BENCHMARK === "1"
+  );
+  if (!enabled) {
+    return {
+      status: "skipped",
+      reason: "Issue #25 experiment runs only on its dedicated GitHub Actions branch; local runs never install packages.",
+      productionDependencyAdded: false,
+      productionDefaultChanged: false
+    };
+  }
+
+  const evidenceDirectory = path.join(variantsRoot, "minifier-evidence");
+  const minifierDirectory = path.join(variantsRoot, "minifier");
+  const temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), "fastfeed-html-minifier-"));
+  mkdirSync(evidenceDirectory, { recursive: true });
+
+  try {
+    writeFileSync(
+      path.join(temporaryDirectory, "package.json"),
+      JSON.stringify({
+        name: "fastfeed-html-minifier-experiment",
+        version: "0.0.0",
+        private: true,
+        dependencies: { "html-minifier": "5.5.2" }
+      }, null, 2) + "\n"
+    );
+
+    execFileSync("npm", [
+      "install", "--prefix", temporaryDirectory,
+      "--ignore-scripts", "--no-audit", "--no-fund"
+    ], {
+      cwd: repositoryRoot,
+      stdio: "inherit",
+      timeout: 120000
+    });
+
+    const packagePath = path.join(temporaryDirectory, "node_modules", "html-minifier", "package.json");
+    const packageMetadata = JSON.parse(readFileSync(packagePath, "utf8"));
+    if (packageMetadata.version !== "5.5.2") {
+      throw new Error("Expected html-minifier@5.5.2, received " + packageMetadata.version);
+    }
+    const lifecycleScripts = Object.keys(packageMetadata.scripts ?? {})
+      .filter((name) => ["preinstall", "install", "postinstall"].includes(name));
+    if (lifecycleScripts.length > 0) {
+      throw new Error("Unexpected package lifecycle scripts: " + lifecycleScripts.join(", "));
+    }
+
+    const lockPath = path.join(temporaryDirectory, "package-lock.json");
+    const lockText = readFileSync(lockPath, "utf8");
+    const lock = JSON.parse(lockText);
+    const lockSha256 = createHash("sha256").update(lockText).digest("hex");
+    writeFileSync(path.join(evidenceDirectory, "package-lock.json"), lockText);
+
+    let auditReport;
+    try {
+      const auditText = execFileSync("npm", [
+        "audit", "--prefix", temporaryDirectory, "--json"
+      ], {
+        cwd: repositoryRoot,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: 120000
+      });
+      auditReport = JSON.parse(auditText);
+    } catch (error) {
+      const auditText = String(error.stdout ?? "") + String(error.stderr ?? "");
+      try {
+        auditReport = JSON.parse(auditText);
+      } catch {
+        auditReport = { raw: auditText.slice(0, 5000) };
+      }
+    }
+    writeFileSync(
+      path.join(evidenceDirectory, "dependency-audit.json"),
+      JSON.stringify(auditReport, null, 2) + "\n"
+    );
+
+    const vulnerabilityCounts = auditReport?.metadata?.vulnerabilities ?? {};
+    const vulnerabilityTotal = Object.values(vulnerabilityCounts)
+      .reduce((sum, value) => sum + (Number(value) || 0), 0);
+    const auditStatus = auditReport?.metadata?.vulnerabilities
+      ? (vulnerabilityTotal === 0 ? "clean" : "vulnerabilities_reported")
+      : "unknown";
+
+    const resolvedPackages = Object.entries(lock.packages ?? {})
+      .filter(([name]) => name.startsWith("node_modules/"));
+    const licenseInventory = resolvedPackages.map(([name, metadata]) => ({
+      name: name.slice("node_modules/".length),
+      version: metadata.version ?? null,
+      license: typeof metadata.license === "string"
+        ? metadata.license
+        : (metadata.license?.type ?? null)
+    }));
+    const missingLicensePackages = licenseInventory
+      .filter((item) => !item.license)
+      .map((item) => item.name);
+    writeFileSync(
+      path.join(evidenceDirectory, "dependency-licenses.json"),
+      JSON.stringify(licenseInventory, null, 2) + "\n"
+    );
+
+    const packageExports = packageMetadata.exports;
+    const rootExport = packageExports?.["."] ?? packageExports;
+    const entry = typeof rootExport === "string"
+      ? rootExport
+      : (rootExport?.import ?? rootExport?.default ?? packageMetadata.module ?? packageMetadata.main);
+    if (!entry) {
+      throw new Error("Unable to resolve the ESM entry point from html-minifier@5.5.2 package metadata");
+    }
+    const modulePath = path.resolve(temporaryDirectory, "node_modules", "html-minifier", entry);
+    const minifierModule = await import(pathToFileURL(modulePath).href);
+    const minify = minifierModule.minify ?? minifierModule.default?.minify ?? minifierModule.default;
+    if (typeof minify !== "function") {
+      throw new Error("html-minifier@5.5.2 did not expose a callable minify function");
+    }
+
+    const maxInputLength = 250000;
+    const minifyOptions = {
+      collapseWhitespace: true,
+      conservativeCollapse: true,
+      preserveLineBreaks: true,
+      removeComments: false,
+      removeAttributeQuotes: false,
+      removeRedundantAttributes: false,
+      removeEmptyAttributes: false,
+      removeOptionalTags: false,
+      collapseBooleanAttributes: false,
+      removeScriptTypeAttributes: false,
+      removeStyleLinkTypeAttributes: false,
+      minifyCSS: false,
+      minifyJS: false,
+      minifySVG: false,
+      minifyURLs: false,
+      keepClosingSlash: true,
+      caseSensitive: true,
+      ignoreCustomFragments: [],
+      maxInputLength
+    };
+
+    rmSync(minifierDirectory, { recursive: true, force: true });
+    cpSync(path.join(variantsRoot, "never"), minifierDirectory, { recursive: true });
+    const htmlFiles = htmlFilesUnder(minifierDirectory);
+    for (const htmlFile of htmlFiles) {
+      const source = readFileSync(htmlFile, "utf8");
+      if (source.length > maxInputLength || Buffer.byteLength(source, "utf8") > maxInputLength) {
+        throw new Error("HTML fixture exceeds bounded maxInputLength: " + path.relative(minifierDirectory, htmlFile));
+      }
+      const output = await minify(source, minifyOptions);
+      if (typeof output !== "string") {
+        throw new Error("Minifier returned a non-string result for " + path.relative(minifierDirectory, htmlFile));
+      }
+      writeFileSync(htmlFile, output);
+    }
+
+    const originalMeasurement = measureHtmlDirectory(path.join(variantsRoot, "never"));
+    const minifiedMeasurement = measureHtmlDirectory(minifierDirectory);
+    const originalVisits = simulateRouteVisits(originalMeasurement);
+    const minifiedVisits = simulateRouteVisits(minifiedMeasurement);
+    const delta = {
+      coldTraversal: metricDelta(minifiedVisits.coldTraversal.total, originalVisits.coldTraversal.total),
+      warmRepeatTraversal: metricDelta(minifiedVisits.warmRepeatTraversal.total, originalVisits.warmRepeatTraversal.total)
+    };
+
+    let minifierSnapshots = null;
+    let semanticError = null;
+    try {
+      minifierSnapshots = await measureVariant("minifier");
+    } catch (error) {
+      semanticError = String(error.message ?? error);
+    }
+
+    const routeReports = {};
+    for (const route of routes) {
+      const original = neverSnapshots[route];
+      const minified = minifierSnapshots?.[route];
+      routeReports[route] = {
+        semanticEquivalent: Boolean(original && minified && original.html === minified.html),
+        originalSha256: original?.sha256 ?? null,
+        minifierSha256: minified?.sha256 ?? null
+      };
+    }
+    const semanticEquivalent = !semanticError &&
+      Object.values(routeReports).every((route) => route.semanticEquivalent);
+    const licenseClear = packageMetadata.license === "MIT" && missingLicensePackages.length === 0;
+    const auditClear = auditStatus === "clean";
+    const compressedSavings = delta.coldTraversal.gzip < 0 || delta.coldTraversal.brotli < 0;
+    const recommendation = !semanticEquivalent
+      ? "reject_semantic_regression"
+      : (!licenseClear || !auditClear)
+        ? "do_not_adopt_pending_license_or_security_review"
+        : compressedSavings
+          ? "candidate_for_manual_review"
+          : "retain_astro_native";
+
+    const report = {
+      schemaVersion: 1,
+      status: "completed",
+      sourceSha: process.env.SOURCE_SHA ?? process.env.GITHUB_SHA ?? null,
+      runId: process.env.GITHUB_RUN_ID ?? null,
+      eventName: process.env.GITHUB_EVENT_NAME ?? null,
+      nodeVersion: process.version,
+      npmVersion: execFileSync("npm", ["--version"], {
+        cwd: repositoryRoot,
+        encoding: "utf8"
+      }).trim(),
+      package: {
+        name: packageMetadata.name,
+        version: packageMetadata.version,
+        license: packageMetadata.license ?? null,
+        engines: packageMetadata.engines ?? null,
+        dependencies: packageMetadata.dependencies ?? {},
+        peerDependencies: packageMetadata.peerDependencies ?? {},
+        lifecycleScripts
+      },
+      dependencyGraph: {
+        packageCount: resolvedPackages.length,
+        lockfileSha256: lockSha256,
+        auditStatus,
+        vulnerabilityCounts,
+        licenseInventory,
+        missingLicensePackages
+      },
+      options: minifyOptions,
+      input: {
+        fileCount: htmlFiles.length,
+        maxInputLength
+      },
+      routes: routeReports,
+      semanticEquivalent,
+      semanticError,
+      original: {
+        coldTraversal: originalVisits.coldTraversal.total,
+        warmRepeatTraversal: originalVisits.warmRepeatTraversal.total
+      },
+      minified: {
+        coldTraversal: minifiedVisits.coldTraversal.total,
+        warmRepeatTraversal: minifiedVisits.warmRepeatTraversal.total
+      },
+      delta,
+      recommendation,
+      productionDependencyAdded: false,
+      productionDefaultChanged: false,
+      installMode: "temporary runner directory; npm install --ignore-scripts; no local or repository dependency installation"
+    };
+
+    writeFileSync(
+      path.join(evidenceDirectory, "report.json"),
+      JSON.stringify(report, null, 2) + "\n"
+    );
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+        "## Isolated html-minifier 5.5.2 experiment",
+        "",
+        "- Status: **" + report.status + "**",
+        "- License: " + (report.package.license ?? "unknown"),
+        "- Resolved packages: " + report.dependencyGraph.packageCount,
+        "- Missing license metadata: " + missingLicensePackages.length,
+        "- Dependency lock SHA-256: " + report.dependencyGraph.lockfileSha256,
+        "- npm audit: " + auditStatus + " (" + vulnerabilityTotal + " reported vulnerabilities)",
+        "- Browser semantic equivalence: **" + report.semanticEquivalent + "**",
+        "- Cold traversal delta, gzip/Brotli: " + delta.coldTraversal.gzip + " B / " + delta.coldTraversal.brotli + " B",
+        "- Warm traversal delta, gzip/Brotli: " + delta.warmRepeatTraversal.gzip + " B / " + delta.warmRepeatTraversal.brotli + " B",
+        "- Recommendation: **" + report.recommendation + "**",
+        "- Production dependency/default changed: **no**",
+        ""
+      ].join("\n"));
+    }
+    return report;
+  } catch (error) {
+    const report = {
+      schemaVersion: 1,
+      status: "blocked",
+      sourceSha: process.env.SOURCE_SHA ?? process.env.GITHUB_SHA ?? null,
+      error: String(error.message ?? error),
+      productionDependencyAdded: false,
+      productionDefaultChanged: false
+    };
+    writeFileSync(
+      path.join(evidenceDirectory, "report.json"),
+      JSON.stringify(report, null, 2) + "\n"
+    );
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+        "## Isolated html-minifier 5.5.2 experiment",
+        "",
+        "- Status: **blocked**",
+        "- Reason: " + report.error,
+        "- Production dependency/default changed: **no**",
+        ""
+      ].join("\n"));
+    }
+    return report;
+  } finally {
+    rmSync(temporaryDirectory, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const never = await measureVariant("never");
   const auto = await measureVariant("auto");
+  const minifierExperiment = await runHtmlMinifierExperiment(never);
   const routeReports = {};
   for (const route of routes) {
     if (!never[route] || !auto[route]) throw new Error("Missing route snapshot: " + route);
@@ -211,7 +530,8 @@ async function main() {
     cssDeliveryExcludedFromComparison: true,
     productionRoutes: ["/", "/articles/", "/articles/static-first-publishing/"],
     benchmarkFixtureRoutes: ["/articles/benchmark-long-form/", "/articles/benchmark-rtl-accessibility/"],
-    routes: routeReports
+    routes: routeReports,
+    minifierExperiment
   };
   writeFileSync(path.join(variantsRoot, "semantic-equivalence.json"), JSON.stringify(report, null, 2) + "\n");
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -223,6 +543,7 @@ async function main() {
       "- Compared canonical/OG metadata, Article JSON-LD, scripts, forms, boolean attributes, SVG/ARIA, RTL/Persian text and whitespace-sensitive content.",
       "- CSS delivery tags are excluded from the DOM comparison because auto and never intentionally differ there.",
       "- Production default remains never.",
+      "- html-minifier experiment: " + minifierExperiment.status + " (" + (minifierExperiment.recommendation ?? "not run") + ").",
       ""
     ].join("\n"));
   }
