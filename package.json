@@ -37,6 +37,7 @@
     "terser": "5.51.4",
     "esbuild": "0.28.2",
     "@lhci/cli": "0.16.1",
-    "mini-css-class-name": "0.16.0"
+    "mini-css-class-name": "0.16.0",
+    "puppeteer-core": "25.19.0"
   }
 }

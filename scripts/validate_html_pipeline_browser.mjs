@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdtempSync, rmSync, statSync, writeFileSync, appendFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
+import puppeteer from "puppeteer-core";
 import { fileURLToPath } from "node:url";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -141,32 +141,34 @@ async function measureVariant(name) {
   const { server, port } = await startStaticServer(directory);
   const profile = mkdtempSync(path.join(os.tmpdir(), "fastfeed-chrome-profile-"));
   const snapshots = {};
+  let browser;
   try {
-    for (const route of routes) {
-      const url = "http://127.0.0.1:" + port + route;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(name + " " + route + " returned HTTP " + response.status);
-      const chromeBinary = process.env.CHROME_BIN || "google-chrome";
-      const headlessShell = path.basename(chromeBinary).includes("chrome-headless-shell");
-      const chromeArgs = [
-        ...(headlessShell ? [] : ["--headless=new"]),
+    browser = await puppeteer.launch({
+      executablePath: process.env.CHROME_BIN || "google-chrome",
+      headless: "shell",
+      userDataDir: profile,
+      args: [
         "--no-sandbox",
         "--disable-dev-shm-usage",
         "--disable-gpu",
         "--disable-background-networking",
         "--disable-extensions",
         "--disable-features=AudioServiceOutOfProcess,MediaRouter,GlobalMediaControls",
-        "--no-first-run",
-        "--virtual-time-budget=1500",
-        "--user-data-dir=" + profile,
-        "--dump-dom",
-        url
-      ];
-      const html = execFileSync(chromeBinary, chromeArgs, {
-        encoding: "utf8",
-        timeout: 60000,
-        maxBuffer: 16 * 1024 * 1024
-      });
+        "--no-first-run"
+      ],
+      timeout: 60000,
+      protocolTimeout: 30000
+    });
+    const page = await browser.newPage();
+    for (const route of routes) {
+      const url = "http://127.0.0.1:" + port + route;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(name + " " + route + " returned HTTP " + response.status);
+      const navigation = await page.goto(url, { waitUntil: "load", timeout: 30000 });
+      if (!navigation || !navigation.ok()) {
+        throw new Error(name + " " + route + " browser navigation failed: " + (navigation?.status() ?? "no response"));
+      }
+      const html = await page.content();
       assertRouteSemantics(route, html);
       const semanticHtml = stripCssDelivery(html);
       snapshots[route] = {
@@ -174,7 +176,9 @@ async function measureVariant(name) {
         html: semanticHtml
       };
     }
+    await page.close();
   } finally {
+    if (browser) await browser.close();
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     rmSync(profile, { recursive: true, force: true });
   }
