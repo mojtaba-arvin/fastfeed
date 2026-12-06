@@ -40,6 +40,13 @@ class SbomVerificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fastfeed"):
             verify(self.write_document(document))
 
+    def test_release_workflow_does_not_overwrite_existing_sbom_asset(self):
+        workflow = (ROOT / ".github" / "workflows" / "release-sbom.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('gh release upload "$GITHUB_REF_NAME"', workflow)
+        self.assertNotIn("--clobber", workflow)
+
     def test_rejects_missing_astro_dependency(self):
         document = self.valid_document()
         document["components"] = [{"name": "postcss", "version": "8.5.34"}]
