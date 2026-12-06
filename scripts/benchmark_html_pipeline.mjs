@@ -270,7 +270,10 @@ function main() {
     defaultMode: "never",
     productionDefaultChanged: false,
     benchmarkSiteUrl: "https://fastfeed.example",
+    productionRoutes: ["/", "/articles/", "/articles/static-first-publishing/"],
+    productionRouteCount: 3,
     benchmarkFixtureRoutes: ["/articles/benchmark-long-form/", "/articles/benchmark-rtl-accessibility/"],
+    benchmarkFixtureRouteCount: 2,
     variantOutputDirectories: {
       never: "artifacts/html-pipeline/never",
       auto: "artifacts/html-pipeline/auto"
@@ -302,6 +305,7 @@ function main() {
         "",
         "- Source SHA: " + (report.sourceSha ?? "unknown"),
         "- Routes measured: " + comparison.routeCount + " (minimum: " + comparison.minimumRepresentativeRoutes + ")",
+        "- Production routes: " + report.productionRouteCount + "; benchmark-only fixture routes: " + report.benchmarkFixtureRouteCount,
         "- Benchmark-only fixture routes: " + report.benchmarkFixtureRoutes.join(", "),
         "- Recommendation: " + comparison.recommendation,
         "- Production default: never (unchanged)",

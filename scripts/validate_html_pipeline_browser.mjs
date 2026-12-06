@@ -87,7 +87,8 @@ function assertRouteSemantics(route, html) {
     throw new Error(route + ": missing absolute canonical URL");
   }
   if (!/<meta\b[^>]*\bproperty="og:title"[^>]*>/i.test(html) ||
-      !/<meta\b[^>]*\bproperty="og:description"[^>]*>/i.test(html)) {
+      !/<meta\b[^>]*\bproperty="og:description"[^>]*>/i.test(html) ||
+      !/<meta\b[^>]*\bproperty="og:url"[^>]*>/i.test(html)) {
     throw new Error(route + ": Open Graph title/description metadata missing");
   }
 
@@ -195,6 +196,8 @@ async function main() {
     status: "passed",
     semanticEquivalent: true,
     cssDeliveryExcludedFromComparison: true,
+    productionRoutes: ["/", "/articles/", "/articles/static-first-publishing/"],
+    benchmarkFixtureRoutes: ["/articles/benchmark-long-form/", "/articles/benchmark-rtl-accessibility/"],
     routes: routeReports
   };
   writeFileSync(path.join(variantsRoot, "semantic-equivalence.json"), JSON.stringify(report, null, 2) + "\n");
