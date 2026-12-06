@@ -4,6 +4,10 @@ import createMiniCssClassName from "mini-css-class-name/postcss-modules";
 
 const siteUrl = process.env.SITE_URL;
 const useShortCssModuleNames = process.env.FASTFEED_CSS_MODULE_NAMES !== "readable";
+const inlineStylesheets = process.env.FASTFEED_INLINE_STYLESHEETS ?? "never";
+if (!["auto", "never"].includes(inlineStylesheets)) {
+  throw new Error("FASTFEED_INLINE_STYLESHEETS must be either auto or never");
+}
 const generateScopedName = process.env.NODE_ENV === "production" && useShortCssModuleNames
   ? createMiniCssClassName()
   : "[name]__[local]___[hash:base64:5]";
@@ -33,7 +37,7 @@ export default defineConfig({
   compressHTML: true,
   build: {
     format: "directory",
-    inlineStylesheets: "never",
+    inlineStylesheets,
     sourcemap: false,
     minify: "terser",
     cssMinify: "lightningcss",
