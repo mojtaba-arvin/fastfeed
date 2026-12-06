@@ -96,6 +96,7 @@ test("origin-level DESKTOP query remains explicitly origin-scoped", async () => 
     metrics: ["largest_contentful_paint", "interaction_to_next_paint", "cumulative_layout_shift", "experimental_time_to_first_byte"]
   });
   assert.equal(report.query.scope, "origin");
+  assert.equal(report.reportedScope, "origin");
   assert.equal(report.reportedKey, origin);
   assert.equal(report.status, "partial");
   assert.equal(report.metrics.lcp.p75, 2100);

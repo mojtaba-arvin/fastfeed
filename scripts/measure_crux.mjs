@@ -101,6 +101,7 @@ export function normalizeCruxResponse(payload, query, generatedAt = new Date().t
       status: "insufficient_data",
       reason: "No CrUX record is available for this exact scope and form factor.",
       collectionPeriod: null,
+      reportedScope: null,
       reportedKey: null,
       reportedFormFactor: null,
       urlNormalizationDetails: null,
@@ -108,13 +109,16 @@ export function normalizeCruxResponse(payload, query, generatedAt = new Date().t
     };
   }
 
-  const reportedKey = record.key?.[query.scope] ?? null;
+  const reportedScope = record.key?.url ? "url" : record.key?.origin ? "origin" : null;
+  const reportedKey = record.key?.url ?? record.key?.origin ?? null;
   const reportedFormFactor = record.key?.formFactor ?? null;
   const urlNormalizationDetails = payload?.urlNormalizationDetails ?? null;
-  const urlMatches = reportedKey === query.target ||
+  const urlMatches = reportedScope === query.scope && (
+    reportedKey === query.target ||
     (query.scope === "url" &&
       urlNormalizationDetails?.originalUrl === query.target &&
-      urlNormalizationDetails?.normalizedUrl === reportedKey);
+      urlNormalizationDetails?.normalizedUrl === reportedKey)
+  );
   const collectionPeriod = record.collectionPeriod?.firstDate && record.collectionPeriod?.lastDate
     ? { firstDate: record.collectionPeriod.firstDate, lastDate: record.collectionPeriod.lastDate }
     : null;
@@ -128,6 +132,7 @@ export function normalizeCruxResponse(payload, query, generatedAt = new Date().t
       status: "scope_mismatch",
       reason: "CrUX returned a record key that does not match the requested URL/origin and form factor.",
       collectionPeriod,
+      reportedScope,
       reportedKey,
       reportedFormFactor,
       urlNormalizationDetails,
@@ -156,6 +161,7 @@ export function normalizeCruxResponse(payload, query, generatedAt = new Date().t
     ...(status === "partial" ? { reason: "CrUX returned only a subset of the requested metrics." } : {}),
     ...(status === "insufficient_data" ? { reason: "The CrUX record contains none of the requested metric percentiles." } : {}),
     collectionPeriod,
+    reportedScope,
     reportedKey,
     reportedFormFactor,
     urlNormalizationDetails,
