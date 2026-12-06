@@ -11,7 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "npm run test:css-optimization && npm run test:css-pipeline-benchmark && npm run test:html-pipeline-benchmark && npm run test:asset-measurement",
+    "test": "npm run test:css-optimization && npm run test:css-pipeline-benchmark && npm run test:html-pipeline-benchmark && npm run test:article-visibility && npm run test:asset-measurement",
     "test:css-optimization": "node --test tests/css-optimization.test.mjs",
     "test:asset-measurement": "node --test tests/measure-static-assets.test.mjs",
     "measure:assets": "node scripts/measure_static_assets.mjs dist",
@@ -21,7 +21,10 @@
     "test:css-pipeline-benchmark": "node --test tests/css-pipeline-benchmark.test.mjs",
     "benchmark:css": "node scripts/benchmark_css_pipeline.mjs",
     "test:html-pipeline-benchmark": "node --test tests/html-pipeline-benchmark.test.mjs",
-    "benchmark:html": "node scripts/benchmark_html_pipeline.mjs"
+    "benchmark:html": "node scripts/benchmark_html_pipeline.mjs",
+    "test:article-visibility": "node --test tests/article-visibility.test.mjs",
+    "benchmark:html:browser": "node scripts/validate_html_pipeline_browser.mjs",
+    "lhci:benchmark": "lhci autorun --config=lighthouserc.benchmark.cjs"
   },
   "dependencies": {
     "astro": "7.4.14"
@@ -34,6 +37,7 @@
     "terser": "5.51.4",
     "esbuild": "0.28.2",
     "@lhci/cli": "0.16.1",
-    "mini-css-class-name": "0.16.0"
+    "mini-css-class-name": "0.16.0",
+    "puppeteer-core": "25.19.0"
   }
 }
