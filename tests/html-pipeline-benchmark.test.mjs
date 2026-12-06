@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -85,4 +85,9 @@ test("requires browser validation even when route coverage reaches five", () => 
     assert.equal(comparison.recommendation, "browser_validation_required");
     assert.equal(comparison.productionDefaultRemains, "never");
   });
+});
+
+test("hosted Lighthouse benchmark disables the unavailable Linux sandbox", () => {
+  const config = readFileSync(new URL("../lighthouserc.benchmark.cjs", import.meta.url), "utf8");
+  assert.match(config, /chromeFlags:\s*"--no-sandbox --disable-dev-shm-usage"/);
 });

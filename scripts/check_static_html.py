@@ -7,6 +7,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
+BENCHMARK_ONLY_ROUTES = (
+    DIST / "articles/benchmark-long-form/index.html",
+    DIST / "articles/benchmark-rtl-accessibility/index.html",
+)
 
 
 class Audit(HTMLParser):
@@ -74,6 +78,11 @@ def audit(path: Path) -> list[str]:
 
 
 def main() -> int:
+    leaked = [path for path in BENCHMARK_ONLY_ROUTES if path.exists()]
+    if leaked:
+        for path in leaked:
+            print(f"FAIL {path.relative_to(DIST)}: benchmark-only draft route leaked into production output")
+        return 1
     pages = sorted(DIST.rglob("*.html")) if DIST.is_dir() else []
     if not pages:
         print("No generated HTML found; run the production build first.", file=sys.stderr)

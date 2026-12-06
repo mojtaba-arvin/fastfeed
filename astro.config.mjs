@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import createMiniCssClassName from "mini-css-class-name/postcss-modules";
 
 const siteUrl = process.env.SITE_URL;
+const benchmarkBuild = process.env.FASTFEED_BENCHMARK_INCLUDE_DRAFTS === "1";
 const useShortCssModuleNames = process.env.FASTFEED_CSS_MODULE_NAMES !== "readable";
 const inlineStylesheets = process.env.FASTFEED_INLINE_STYLESHEETS ?? "never";
 if (!["auto", "never"].includes(inlineStylesheets)) {
@@ -14,7 +15,7 @@ const generateScopedName = process.env.NODE_ENV === "production" && useShortCssM
 
 export default defineConfig({
   ...(siteUrl ? { site: siteUrl } : {}),
-  integrations: siteUrl
+  integrations: siteUrl && !benchmarkBuild
     ? [
         sitemap({
           namespaces: {

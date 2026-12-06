@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +8,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDirectory = path.join(repositoryRoot, "dist");
+const benchmarkOutputDirectory = path.join(repositoryRoot, "artifacts", "html-pipeline");
 const minimumRepresentativeRoutes = 5;
 
 function zeroMetrics() {
@@ -223,9 +224,10 @@ function buildVariant(mode) {
     NODE_ENV: "production",
     FASTFEED_CSS_MODULE_NAMES: "readable",
     FASTFEED_PURGECSS_ENABLED: "0",
-    FASTFEED_INLINE_STYLESHEETS: mode
+    FASTFEED_INLINE_STYLESHEETS: mode,
+    FASTFEED_BENCHMARK_INCLUDE_DRAFTS: "1",
+    SITE_URL: "https://fastfeed.example"
   };
-  delete env.SITE_URL;
 
   const started = performance.now();
   execFileSync("npm", ["run", "build"], {
@@ -234,14 +236,20 @@ function buildVariant(mode) {
     stdio: "inherit"
   });
   const buildDurationMs = Math.round(performance.now() - started);
+  const outputDirectory = path.join(benchmarkOutputDirectory, mode);
+  rmSync(outputDirectory, { recursive: true, force: true });
+  mkdirSync(benchmarkOutputDirectory, { recursive: true });
+  cpSync(distDirectory, outputDirectory, { recursive: true });
   return {
     mode,
     buildDurationMs,
+    outputDirectory: path.relative(repositoryRoot, outputDirectory),
     measurement: measureHtmlDirectory(distDirectory)
   };
 }
 
 function main() {
+  rmSync(benchmarkOutputDirectory, { recursive: true, force: true });
   const never = buildVariant("never");
   const auto = buildVariant("auto");
   const comparison = compareHtmlVariants(never.measurement, auto.measurement);
@@ -261,6 +269,15 @@ function main() {
     },
     defaultMode: "never",
     productionDefaultChanged: false,
+    benchmarkSiteUrl: "https://fastfeed.example",
+    productionRoutes: ["/", "/articles/", "/articles/static-first-publishing/"],
+    productionRouteCount: 3,
+    benchmarkFixtureRoutes: ["/articles/benchmark-long-form/", "/articles/benchmark-rtl-accessibility/"],
+    benchmarkFixtureRouteCount: 2,
+    variantOutputDirectories: {
+      never: "artifacts/html-pipeline/never",
+      auto: "artifacts/html-pipeline/auto"
+    },
     variants: {
       never: { buildDurationMs: never.buildDurationMs, measurement: never.measurement },
       auto: { buildDurationMs: auto.buildDurationMs, measurement: auto.measurement }
@@ -269,7 +286,8 @@ function main() {
     limitations: [
       "Static generated-output measurement; no browser paint, hydration or real network timing.",
       "Warm-cache model reuses only fingerprinted CSS assets; HTML revalidation is not simulated.",
-      "A candidate cannot be recommended until at least five representative routes and browser/semantic validation are available.",
+      "Two benchmark-only draft articles are included only when FASTFEED_BENCHMARK_INCLUDE_DRAFTS=1; normal production builds exclude them.",
+      "Browser DOM equivalence and Lighthouse audits are separate exact-head CI steps.",
       "No HTML minifier or new package dependency is installed."
     ]
   };
@@ -287,6 +305,8 @@ function main() {
         "",
         "- Source SHA: " + (report.sourceSha ?? "unknown"),
         "- Routes measured: " + comparison.routeCount + " (minimum: " + comparison.minimumRepresentativeRoutes + ")",
+        "- Production routes: " + report.productionRouteCount + "; benchmark-only fixture routes: " + report.benchmarkFixtureRouteCount,
+        "- Benchmark-only fixture routes: " + report.benchmarkFixtureRoutes.join(", "),
         "- Recommendation: " + comparison.recommendation,
         "- Production default: never (unchanged)",
         "- Auto minus never, cold Brotli bytes: " + comparison.deltaAutoMinusNever.coldTraversal.brotli,
@@ -296,6 +316,11 @@ function main() {
         ""
       ].join("\n")
     );
+  }
+
+  if (!comparison.routeCoverageMet) {
+    process.stderr.write("HTML benchmark route coverage is insufficient; expected at least " + comparison.minimumRepresentativeRoutes + " routes.\n");
+    process.exitCode = 1;
   }
 
   console.log(JSON.stringify({
