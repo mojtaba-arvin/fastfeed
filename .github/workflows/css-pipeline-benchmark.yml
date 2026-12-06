@@ -1,0 +1,72 @@
+name: CSS pipeline benchmark
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "astro.config.mjs"
+      - "postcss.config.mjs"
+      - "src/**"
+      - "content/**"
+      - "scripts/benchmark_css_pipeline.mjs"
+      - "tests/css-pipeline-benchmark.test.mjs"
+      - "tests/css-optimization.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "Dockerfile"
+      - ".github/workflows/css-pipeline-benchmark.yml"
+  push:
+    branches: [main]
+    paths:
+      - "astro.config.mjs"
+      - "postcss.config.mjs"
+      - "src/**"
+      - "content/**"
+      - "scripts/benchmark_css_pipeline.mjs"
+      - "tests/css-pipeline-benchmark.test.mjs"
+      - "tests/css-optimization.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "Dockerfile"
+      - ".github/workflows/css-pipeline-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: css-pipeline-benchmark-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: exact-head-css-pipeline-benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact candidate revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23.4"
+      - name: Install locked dependencies on Linux glibc
+        run: npm ci --no-audit --no-fund
+      - name: Run CSS metrics regression tests
+        run: npm test
+      - name: Verify Lightning CSS native binary and build on Alpine musl
+        run: docker build --no-cache --target build -t fastfeed-alpine-css-check .
+      - name: Benchmark baseline, PurgeCSS, and short CSS Module identifiers
+        run: npm run benchmark:css
+      - name: Upload source-pinned CSS benchmark report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fastfeed-css-benchmark-${{ env.SOURCE_SHA }}
+          path: artifacts/css-pipeline-benchmark.json
+          if-no-files-found: warn
+          retention-days: 30

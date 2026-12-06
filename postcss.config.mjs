@@ -1,9 +1,10 @@
 import purgecss from "@fullhuman/postcss-purgecss";
 
 const production = process.env.NODE_ENV === "production";
+const purgeEnabled = production && process.env.FASTFEED_PURGECSS_ENABLED !== "0";
 
 export default {
-  plugins: production
+  plugins: purgeEnabled
     ? [
         purgecss({
           content: [

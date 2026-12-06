@@ -11,13 +11,15 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "npm run test:css-optimization && npm run test:asset-measurement",
+    "test": "npm run test:css-optimization && npm run test:css-pipeline-benchmark && npm run test:asset-measurement",
     "test:css-optimization": "node --test tests/css-optimization.test.mjs",
     "test:asset-measurement": "node --test tests/measure-static-assets.test.mjs",
     "measure:assets": "node scripts/measure_static_assets.mjs dist",
     "test:delivery": "bash scripts/check_delivery_headers.sh",
     "lhci": "lhci autorun",
-    "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.cjs"
+    "lhci:desktop": "lhci autorun --config=lighthouserc.desktop.cjs",
+    "test:css-pipeline-benchmark": "node --test tests/css-pipeline-benchmark.test.mjs",
+    "benchmark:css": "node scripts/benchmark_css_pipeline.mjs"
   },
   "dependencies": {
     "astro": "7.4.14"
