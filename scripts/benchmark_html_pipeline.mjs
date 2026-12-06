@@ -315,7 +315,7 @@ function main() {
   }
 
   if (!comparison.routeCoverageMet) {
-    process.stderr.write("HTML benchmark route coverage is insufficient; expected at least " + comparison.minimumRepresentativeRoutes + " routes.\\n");
+    process.stderr.write("HTML benchmark route coverage is insufficient; expected at least " + comparison.minimumRepresentativeRoutes + " routes.\n");
     process.exitCode = 1;
   }
 

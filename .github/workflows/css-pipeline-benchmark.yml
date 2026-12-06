@@ -14,6 +14,7 @@ on:
       - "scripts/check_static_html.py"
       - "lighthouserc.benchmark.cjs"
       - "tests/html-pipeline-benchmark.test.mjs"
+      - "tests/css-pipeline-benchmark.test.mjs"
       - "tests/article-visibility.test.mjs"
       - "tests/css-optimization.test.mjs"
       - "package.json"
