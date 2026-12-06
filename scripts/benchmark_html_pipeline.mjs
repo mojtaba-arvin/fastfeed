@@ -65,6 +65,7 @@ function stylesheetAssetsForPage(root, route, html) {
   const tags = html.match(/<link\b[^>]*>/gi) ?? [];
   const assets = new Set();
   let stylesheetLinkCount = 0;
+  let externalStylesheetLinkCount = 0;
 
   for (const tag of tags) {
     const rel = tag.match(/\brel\s*=\s*["']([^"']+)["']/i)?.[1];
@@ -73,8 +74,11 @@ function stylesheetAssetsForPage(root, route, html) {
     if (!href) continue;
 
     const url = new URL(href, routeUrl);
-    if (url.origin !== "https://fastfeed.local") continue;
     stylesheetLinkCount += 1;
+    if (url.origin !== "https://fastfeed.local") {
+      externalStylesheetLinkCount += 1;
+      continue;
+    }
 
     const absolute = path.resolve(root, "." + decodeURIComponent(url.pathname));
     const rootPrefix = root.endsWith(path.sep) ? root : root + path.sep;
@@ -87,7 +91,7 @@ function stylesheetAssetsForPage(root, route, html) {
     assets.add(path.relative(root, absolute).split(path.sep).join("/"));
   }
 
-  return { stylesheetLinkCount, assets: [...assets].sort() };
+  return { stylesheetLinkCount, externalStylesheetLinkCount, assets: [...assets].sort() };
 }
 
 function isFingerprintCssAsset(assetPath) {
@@ -107,7 +111,8 @@ export function measureHtmlDirectory(directory) {
 
     const htmlBuffer = readFileSync(htmlFile);
     const html = htmlBuffer.toString("utf8");
-    const { stylesheetLinkCount, assets: cssAssets } = stylesheetAssetsForPage(root, route, html);
+    const { stylesheetLinkCount, externalStylesheetLinkCount, assets: cssAssets } =
+      stylesheetAssetsForPage(root, route, html);
     let cssMetrics = zeroMetrics();
 
     for (const assetPath of cssAssets) {
@@ -127,6 +132,7 @@ export function measureHtmlDirectory(directory) {
       externalCss: cssMetrics,
       total: addMetrics(htmlMetrics, cssMetrics),
       stylesheetLinkCount,
+      externalStylesheetLinkCount,
       uniqueStylesheetAssets: cssAssets.length,
       inlineStyleBlocks: (html.match(/<style\b/gi) ?? []).length,
       cssAssets
@@ -200,6 +206,8 @@ export function compareHtmlVariants(neverMeasurement, autoMeasurement, minimumRo
       warmRepeatTraversal: subtractMetrics(autoVisits.warmRepeatTraversal.total, neverVisits.warmRepeatTraversal.total),
       stylesheetLinkCount: sumRouteMetric(autoMeasurement, "stylesheetLinkCount") -
         sumRouteMetric(neverMeasurement, "stylesheetLinkCount"),
+      externalStylesheetLinkCount: sumRouteMetric(autoMeasurement, "externalStylesheetLinkCount") -
+        sumRouteMetric(neverMeasurement, "externalStylesheetLinkCount"),
       inlineStyleBlocks: sumRouteMetric(autoMeasurement, "inlineStyleBlocks") -
         sumRouteMetric(neverMeasurement, "inlineStyleBlocks")
     },

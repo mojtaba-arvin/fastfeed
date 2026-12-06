@@ -31,7 +31,7 @@ function sharedCssFixture(routeNames) {
   for (const route of routeNames) {
     const relative = route === "/" ? "index.html" : route.replace(/^\/|\/$/g, "") + "/index.html";
     files[relative] = route === "/"
-      ? '<html><head><link rel="stylesheet" href="/assets/site.12345678.css"></head><body><style>.inline{color:red}</style></body></html>'
+      ? '<html><head><link rel="stylesheet" href="/assets/site.12345678.css"><link rel="stylesheet" href="https://cdn.example.com/theme.css"></head><body><style>.inline{color:red}</style></body></html>'
       : '<html><head><link rel="stylesheet" href="/assets/site.12345678.css"><link rel="stylesheet" href="/assets/article.abcdefgh.css"></head><body><h1>Article</h1></body></html>';
   }
   return files;
@@ -42,7 +42,8 @@ test("measures route HTML, external CSS, inline styles and shared assets", () =>
     const result = measureHtmlDirectory(root);
     assert.equal(result.htmlPages, 2);
     assert.deepEqual(Object.keys(result.routes), ["/", "/articles/"]);
-    assert.equal(result.routes["/"].stylesheetLinkCount, 1);
+    assert.equal(result.routes["/"].stylesheetLinkCount, 2);
+    assert.equal(result.routes["/"].externalStylesheetLinkCount, 1);
     assert.equal(result.routes["/"].inlineStyleBlocks, 1);
     assert.equal(result.routes["/articles/"].stylesheetLinkCount, 2);
     assert.equal(result.routes["/articles/"].uniqueStylesheetAssets, 2);

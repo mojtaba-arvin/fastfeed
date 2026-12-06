@@ -67,7 +67,7 @@ The production default remains inlineStylesheets = never. The build accepts the 
 Run npm run benchmark:html to build both modes with identical readable CSS Module names and PurgeCSS disabled, then compare every generated HTML route (excluding error pages). The source-pinned report is written to artifacts/html-pipeline-benchmark.json and includes:
 
 - Per-route HTML and linked-CSS raw, gzip, and Brotli byte counts
-- Stylesheet link count, unique CSS asset count, and inline style block count
+- Stylesheet link count (including external links), external stylesheet link count, unique local CSS asset count, and inline style block count
 - Site-wide cold traversal and warm repeat traversal estimates
 - Source SHA, Node/Astro versions, platform, and build duration for each mode
 
