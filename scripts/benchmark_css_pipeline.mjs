@@ -1,13 +1,6 @@
 import {
-  appendFileSync,
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync
+  appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync,
+  readFileSync, readdirSync, rmSync, writeFileSync
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import os from "node:os";
@@ -35,9 +28,7 @@ function measureBuffers(buffers) {
   const combined = Buffer.concat(buffers);
   let selectorRules = 0;
   for (const buffer of buffers) {
-    postcss.parse(buffer.toString("utf8")).walkRules(() => {
-      selectorRules += 1;
-    });
+    postcss.parse(buffer.toString("utf8")).walkRules(() => { selectorRules += 1; });
   }
   return {
     raw: combined.length,
@@ -52,27 +43,29 @@ function measureBuffers(buffers) {
 function routeForHtmlFile(root, file) {
   const relative = path.relative(root, file).split(path.sep).join("/");
   if (relative === "index.html") return "/";
-  const withoutIndex = relative.replace(/(?:^|\\/)index\\.html$/, "").replace(/\\.html$/, "");
-  return `/\${withoutIndex.replace(/\\/$/, "")}/`;
+  const withoutIndex = relative.replace(/(?:^|\/)index\.html$/, "").replace(/\.html$/, "");
+  return "/" + withoutIndex.replace(/\/$/, "") + "/";
 }
 
 function stylesheetPathsForPage(root, htmlFile, html) {
   const pageRelative = path.relative(root, htmlFile).split(path.sep).join("/");
-  const pageUrl = new URL(`/\${pageRelative}`, "https://fastfeed.local");
-  const tags = html.match(/<link\\b[^>]*>/gi) ?? [];
+  const pageUrl = new URL("/" + pageRelative, "https://fastfeed.local");
+  const tags = html.match(/<link\b[^>]*>/gi) ?? [];
   const files = new Set();
   for (const tag of tags) {
-    const rel = tag.match(/\\brel=["']([^"']+)["']/i)?.[1];
-    if (!rel?.toLowerCase().split(/\\s+/).includes("stylesheet")) continue;
-    const href = tag.match(/\\bhref=["']([^"']+)["']/i)?.[1];
+    const rel = tag.match(/\brel=["']([^"']+)["']/i)?.[1];
+    if (!rel?.toLowerCase().split(/\s+/).includes("stylesheet")) continue;
+    const href = tag.match(/\bhref=["']([^"']+)["']/i)?.[1];
     if (!href) continue;
     const url = new URL(href, pageUrl);
     if (url.origin !== "https://fastfeed.local") continue;
-    const absolute = path.resolve(root, `.\${decodeURIComponent(url.pathname)}`);
-    if (!absolute.startsWith(`\${root}\${path.sep}`)) {
-      throw new Error(`CSS asset escapes the build directory: \${href}`);
+    const absolute = path.resolve(root, "." + decodeURIComponent(url.pathname));
+    if (!absolute.startsWith(root + path.sep)) {
+      throw new Error("CSS asset escapes the build directory: " + href);
     }
-    if (!existsSync(absolute)) throw new Error(`Linked CSS asset is missing: \${href} (\${absolute})`);
+    if (!existsSync(absolute)) {
+      throw new Error("Linked CSS asset is missing: " + href + " (" + absolute + ")");
+    }
     files.add(absolute);
   }
   return [...files].sort();
@@ -80,9 +73,11 @@ function stylesheetPathsForPage(root, htmlFile, html) {
 
 export function measureCssDirectory(directory) {
   const root = path.resolve(directory);
-  if (!existsSync(root)) throw new Error(`Build directory does not exist: \${root}`);
-  const htmlFiles = filesUnder(root).filter(file => path.extname(file).toLowerCase() === ".html").sort();
-  if (htmlFiles.length === 0) throw new Error(`No HTML routes found under \${root}`);
+  if (!existsSync(root)) throw new Error("Build directory does not exist: " + root);
+  const htmlFiles = filesUnder(root)
+    .filter(file => path.extname(file).toLowerCase() === ".html")
+    .sort();
+  if (htmlFiles.length === 0) throw new Error("No HTML routes found under " + root);
 
   const uniqueAssets = new Map();
   const routes = {};
@@ -97,13 +92,15 @@ export function measureCssDirectory(directory) {
       ...measureBuffers(cssFiles.map(file => readFileSync(file)))
     };
   }
-  if (uniqueAssets.size === 0) throw new Error(`No site-owned stylesheet links found under \${root}`);
+  if (uniqueAssets.size === 0) throw new Error("No site-owned stylesheet links found under " + root);
 
   return {
     htmlPages: htmlFiles.length,
     routes: Object.fromEntries(Object.entries(routes).sort(([a], [b]) => a.localeCompare(b))),
     uniqueAssets: {
-      files: [...uniqueAssets.keys()].map(file => path.relative(root, file).split(path.sep).join("/")).sort(),
+      files: [...uniqueAssets.keys()]
+        .map(file => path.relative(root, file).split(path.sep).join("/"))
+        .sort(),
       ...measureBuffers([...uniqueAssets.keys()].sort().map(file => uniqueAssets.get(file)))
     }
   };
@@ -124,32 +121,38 @@ export function compareStages(before, after) {
   };
 }
 
-function buildVariant({ name, purgeCss, cssModuleNames }, outputDirectory) {
+function buildVariant(configuration, outputDirectory) {
   rmSync(distDirectory, { recursive: true, force: true });
   const env = {
     ...process.env,
     NODE_ENV: "production",
-    FASTFEED_PURGECSS_ENABLED: purgeCss ? "1" : "0",
-    FASTFEED_CSS_MODULE_NAMES: cssModuleNames
+    FASTFEED_PURGECSS_ENABLED: configuration.purgeCss ? "1" : "0",
+    FASTFEED_CSS_MODULE_NAMES: configuration.cssModuleNames
   };
   delete env.SITE_URL;
   const started = performance.now();
   execFileSync("npm", ["run", "build"], {
-    cwd: repositoryRoot,
-    env,
-    stdio: "inherit"
+    cwd: repositoryRoot, env, stdio: "inherit"
   });
   const durationMs = Math.round(performance.now() - started);
   cpSync(distDirectory, outputDirectory, { recursive: true });
-  return { name, purgeCss, cssModuleNames, durationMs, ...measureCssDirectory(outputDirectory) };
+  return {
+    name: configuration.name,
+    purgeCss: configuration.purgeCss,
+    cssModuleNames: configuration.cssModuleNames,
+    durationMs,
+    ...measureCssDirectory(outputDirectory)
+  };
 }
 
 function assertSameRoutes(variants) {
-  const expected = Object.keys(variants[0].routes).sort().join("\\n");
+  const expected = Object.keys(variants[0].routes).sort().join("\n");
   for (const variant of variants.slice(1)) {
-    const actual = Object.keys(variant.routes).sort().join("\\n");
+    const actual = Object.keys(variant.routes).sort().join("\n");
     if (actual !== expected) {
-      throw new Error(`Route set changed between CSS benchmark builds (\${variants[0].name} vs \${variant.name})`);
+      throw new Error(
+        "Route set changed between CSS benchmark builds (" + variants[0].name + " vs " + variant.name + ")"
+      );
     }
   }
 }
@@ -161,24 +164,37 @@ function appendSummary(report) {
     "## Production CSS pipeline benchmark",
     "",
     "| Build | Raw bytes | gzip bytes | Brotli bytes | Selector rules | Build ms |",
-    "| --- | ---: | ---: | ---: | ---: | ---: |",
-    ...variants.map(v => `| \${v.name} | \${v.uniqueAssets.raw} | \${v.uniqueAssets.gzip} | \${v.uniqueAssets.brotli} | \${v.uniqueAssets.selectorRules} | \${v.durationMs} |`),
+    "| --- | ---: | ---: | ---: | ---: | ---: |"
+  ];
+  for (const variant of variants) {
+    lines.push(
+      "| " + variant.name + " | " + variant.uniqueAssets.raw + " | " +
+      variant.uniqueAssets.gzip + " | " + variant.uniqueAssets.brotli + " | " +
+      variant.uniqueAssets.selectorRules + " | " + variant.durationMs + " |"
+    );
+  }
+  lines.push(
     "",
     "### Optimization decisions",
-    `- PurgeCSS: **\${report.decisions.purgeCss.recommendation}** (gzip \${report.decisions.purgeCss.delta.gzip} B, Brotli \${report.decisions.purgeCss.delta.brotli} B).`,
-    `- Short CSS Module identifiers: **\${report.decisions.cssModuleNames.recommendation}** (gzip \${report.decisions.cssModuleNames.delta.gzip} B, Brotli \${report.decisions.cssModuleNames.delta.brotli} B).`,
+    "- PurgeCSS: **" + report.decisions.purgeCss.recommendation + "** (gzip " +
+      report.decisions.purgeCss.delta.gzip + " B, Brotli " + report.decisions.purgeCss.delta.brotli + " B).",
+    "- Short CSS Module identifiers: **" + report.decisions.cssModuleNames.recommendation + "** (gzip " +
+      report.decisions.cssModuleNames.delta.gzip + " B, Brotli " + report.decisions.cssModuleNames.delta.brotli + " B).",
     "",
     "### Route-level compressed transfer bytes",
     "| Route | Baseline gzip/Brotli | Purged readable gzip/Brotli | Purged short gzip/Brotli |",
-    "| --- | ---: | ---: | ---: |",
-    ...Object.keys(report.variants.baseline.routes).map(route => {
-      const a = report.variants.baseline.routes[route];
-      const b = report.variants.purgedReadable.routes[route];
-      const c = report.variants.purgedShort.routes[route];
-      return `| \${route} | \${a.gzip}/\${a.brotli} | \${b.gzip}/\${b.brotli} | \${c.gzip}/\${c.brotli} |`;
-    })
-  ];
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\${lines.join("\\n")}\\n`);
+    "| --- | ---: | ---: | ---: |"
+  );
+  for (const route of Object.keys(report.variants.baseline.routes)) {
+    const baseline = report.variants.baseline.routes[route];
+    const purged = report.variants.purgedReadable.routes[route];
+    const shortNames = report.variants.purgedShort.routes[route];
+    lines.push(
+      "| " + route + " | " + baseline.gzip + "/" + baseline.brotli + " | " +
+      purged.gzip + "/" + purged.brotli + " | " + shortNames.gzip + "/" + shortNames.brotli + " |"
+    );
+  }
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
 }
 
 function main() {
@@ -215,9 +231,12 @@ function main() {
     };
     const artifactDirectory = path.join(repositoryRoot, "artifacts");
     mkdirSync(artifactDirectory, { recursive: true });
-    writeFileSync(path.join(artifactDirectory, "css-pipeline-benchmark.json"), `\${JSON.stringify(report, null, 2)}\\n`);
+    writeFileSync(
+      path.join(artifactDirectory, "css-pipeline-benchmark.json"),
+      JSON.stringify(report, null, 2) + "\n"
+    );
     appendSummary(report);
-    process.stdout.write(`\${JSON.stringify(report.decisions, null, 2)}\\n`);
+    process.stdout.write(JSON.stringify(report.decisions, null, 2) + "\n");
   } finally {
     rmSync(benchmarkRoot, { recursive: true, force: true });
   }
@@ -227,7 +246,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     main();
   } catch (error) {
-    process.stderr.write(`\${error.stack ?? error}\\n`);
+    process.stderr.write((error.stack ?? error) + "\n");
     process.exitCode = 1;
   }
 }
