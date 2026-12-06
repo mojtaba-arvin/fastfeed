@@ -90,7 +90,19 @@ class PerformanceBudgetTests(unittest.TestCase):
                     budgets.collect()
 
 
-    def test_performance_workflow_runs_mobile_and_desktop_lighthouse_and_retains_reports(self):
+    def test_budget_baseline_passes_and_intentional_regression_fails(self):
+        baseline = dict(budgets.LIMITS)
+        with patch.object(budgets, "collect", return_value=baseline):
+            self.assertEqual(budgets.main(), 0)
+
+        regressed = dict(baseline)
+        regressed["html_gzip_bytes"] += 1
+        with patch.object(budgets, "collect", return_value=regressed):
+            self.assertEqual(budgets.main(), 1)
+
+    def test_performance_workflow_runs_mobile_and_desktop_lighthouse_and_retains_reports(
+        self,
+    ):
         workflow = (
             ROOT / ".github" / "workflows" / "performance-budgets.yml"
         ).read_text(encoding="utf-8")
@@ -98,7 +110,10 @@ class PerformanceBudgetTests(unittest.TestCase):
         self.assertIn("google-chrome --version", workflow)
         self.assertIn("run: npm run lhci", workflow)
         self.assertIn("run: npm run lhci:desktop", workflow)
-        self.assertIn("actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9", workflow)
+        self.assertIn(
+            "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            workflow,
+        )
         self.assertIn("lighthouse-reports-${{ github.sha }}", workflow)
         self.assertIn(".lighthouseci/reports/", workflow)
         self.assertIn(".lighthouseci/desktop-reports/", workflow)
