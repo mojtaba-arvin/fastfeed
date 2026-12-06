@@ -58,3 +58,19 @@ Compare actual generated HTML/CSS after gzip/Brotli and repeated clean builds. A
 ## Decision rule
 
 Do not add another HTML minifier or alter stylesheet inlining defaults until the experiment is repeatable on representative article, listing, and image-heavy routes. Keep all measurements tied to exact tool versions and commit SHA. No candidate is accepted based on raw bytes alone.
+
+
+## Astro stylesheet inlining comparison
+
+The production default remains inlineStylesheets = never. The build accepts the benchmark-only FASTFEED_INLINE_STYLESHEETS override with exactly two values: auto and never; an unknown value fails the build. No production default changes as a result of a benchmark.
+
+Run npm run benchmark:html to build both modes with identical readable CSS Module names and PurgeCSS disabled, then compare every generated HTML route (excluding error pages). The source-pinned report is written to artifacts/html-pipeline-benchmark.json and includes:
+
+- Per-route HTML and linked-CSS raw, gzip, and Brotli byte counts
+- Stylesheet link count (including external links), external stylesheet link count, unique local CSS asset count, and inline style block count
+- Site-wide cold traversal and warm repeat traversal estimates
+- Source SHA, Node/Astro versions, platform, and build duration for each mode
+
+The cache estimate reuses only fingerprinted CSS asset URLs across route visits. It deliberately does not simulate HTML revalidation/304 response sizes, browser paint/hydration, or real network timing; those require a separate browser run. The report never selects a winner automatically. Fewer than five generated representative routes yields insufficient_route_coverage; five or more routes still yields browser_validation_required until semantic, SEO, accessibility, and browser behavior are checked.
+
+The experiment adds no package dependency and does not install or run an HTML minifier. The separate html-minifier@5.5.2 candidate remains uninstalled until its complete transitive dependency/license inventory and fresh security audit are approved.
