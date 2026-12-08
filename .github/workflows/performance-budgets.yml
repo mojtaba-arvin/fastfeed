@@ -29,8 +29,14 @@ jobs:
       # Keep the install immutable so the measured production output is reproducible.
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-      - name: Build production output
-        run: npm run build
+      - name: Build production output and record Linux resource cost
+        run: |
+          mkdir -p .image-evidence
+          /usr/bin/time -f 'elapsed_seconds=%e max_rss_kb=%M' -o .image-evidence/build-resource.txt npm run build
+      - name: Verify raster fixture transforms and quality
+        run: npm run verify:image-fixtures
+      - name: Verify responsive image build output
+        run: python3 scripts/check_image_outputs.py
       - name: Verify Chrome is available
         run: google-chrome --version
       - name: Run Lighthouse CI (mobile)
@@ -49,5 +55,6 @@ jobs:
           path: |
             .lighthouseci/reports/
             .lighthouseci/desktop-reports/
+            .image-evidence/
           if-no-files-found: warn
           retention-days: 30
