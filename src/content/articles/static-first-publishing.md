@@ -7,6 +7,8 @@ tags:
   - architecture
   - performance
   - publishing
+coverImage: ./images/generated/landscape.jpg
+coverImageAlt: "Layered green hills beneath a warm sun against a blue sky"
 draft: false
 ---
 

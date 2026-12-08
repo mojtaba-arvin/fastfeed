@@ -47,6 +47,13 @@ class SbomVerificationTests(unittest.TestCase):
         self.assertIn('gh release upload "$GITHUB_REF_NAME"', workflow)
         self.assertNotIn("--clobber", workflow)
 
+    def test_ci_generates_and_retains_sandbox_sbom_without_release(self):
+        workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("npm sbom --sbom-format=cyclonedx --package-lock-only", workflow)
+        self.assertIn("python3 scripts/verify_sbom.py", workflow)
+        self.assertIn("fastfeed-sbom-${{ github.sha }}", workflow)
+        self.assertIn("retention-days: 90", workflow)
+
     def test_rejects_missing_astro_dependency(self):
         document = self.valid_document()
         document["components"] = [{"name": "postcss", "version": "8.5.34"}]
