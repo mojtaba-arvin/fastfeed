@@ -72,3 +72,18 @@ Do not turn this optional collector into a CI hard gate until the site has suffi
 - [Google's CrUX and PageSpeed Insights measurement guide](https://developers.google.com/codelabs/chrome-web-vitals-psi-crux)
 - [About PageSpeed Insights and field data](https://developers.google.com/speed/docs/insights/v5/about)
 - [Core Web Vitals thresholds](https://web.dev/articles/vitals)
+
+
+## Repeatable four-query collection
+
+Run the complete four-query collection locally with one command. This is the same collector invoked by the GitHub Actions workflow; it requires only Node.js and the operator-provided environment variable, and it writes four raw JSON reports plus a manifest into a new output directory:
+
+```bash
+CRUX_API_KEY='…' node scripts/collect_crux_evidence.mjs --url https://www.example.com/articles/example/ --output-dir evidence/crux/manual-run-01
+```
+
+Prefer exporting `CRUX_API_KEY` in the shell or injecting it through a secret manager instead of placing it in shell history. Never commit it, put it in a URL, or pass it as a command-line argument.
+
+The manifest is marked `available` only when all four URL/origin and PHONE/DESKTOP reports are available. Partial, insufficient-data, and scope-mismatch responses remain explicitly `incomplete`; they are not converted into passes. The collector refuses to overwrite existing report files. Choose a new output directory for each run.
+
+For a single-scope diagnostic, run each device profile separately. CrUX uses `PHONE` for mobile and `DESKTOP` for desktop.
