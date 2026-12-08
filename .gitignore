@@ -12,3 +12,6 @@ test-results/
 
 # Lighthouse CI reports
 .lighthouseci/
+
+# Reproducible, generated raster fixtures for the Astro image pipeline
+src/content/articles/images/generated/
