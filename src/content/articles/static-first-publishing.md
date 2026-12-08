@@ -7,6 +7,8 @@ tags:
   - architecture
   - performance
   - publishing
+coverImage: ./images/static-first-publishing-cover.svg
+coverImageAlt: "Layered green hills beneath a warm sun against a blue sky"
 draft: false
 ---
 

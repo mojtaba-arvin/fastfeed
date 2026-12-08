@@ -31,6 +31,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build production output
         run: npm run build
+      - name: Verify responsive image build output
+        run: python3 scripts/check_image_outputs.py
       - name: Verify Chrome is available
         run: google-chrome --version
       - name: Run Lighthouse CI (mobile)
