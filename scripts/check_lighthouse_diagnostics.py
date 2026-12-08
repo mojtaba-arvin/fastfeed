@@ -21,9 +21,17 @@ def collect(report_dirs: tuple[Path, ...] = REPORT_DIRS) -> list[dict[str, objec
     for directory in report_dirs:
         if not directory.is_dir():
             continue
-        for path in sorted(directory.glob("lhr-*.json")):
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            audits = payload.get("audits", {})
+        # Lighthouse CI's report naming/layout can vary by CLI version. Select
+        # actual LHR payloads by their audit structure, not a filename prefix;
+        # manifest.json and other metadata JSON are intentionally ignored.
+        for path in sorted(directory.rglob("*.json")):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(payload, dict) or not isinstance(payload.get("audits"), dict):
+                continue
+            audits = payload["audits"]
             requests = audits.get("network-requests", {}).get("details", {}).get("items")
             ttfb = audits.get("server-response-time", {}).get("numericValue")
             if not isinstance(requests, list):
@@ -38,7 +46,9 @@ def collect(report_dirs: tuple[Path, ...] = REPORT_DIRS) -> list[dict[str, objec
                 "ttfb_ms": float(ttfb),
             })
     if not reports:
-        raise FileNotFoundError("No Lighthouse JSON reports found in mobile or desktop report directories")
+        raise FileNotFoundError(
+            "No Lighthouse result JSON containing an audits object found in mobile or desktop report directories"
+        )
     return reports
 
 
@@ -49,12 +59,10 @@ def main() -> int:
         print(f"Lighthouse diagnostic collection failed: {exc}", file=sys.stderr)
         return 2
 
-    warned = False
     for report in reports:
         count = int(report["request_count"])
         ttfb = float(report["ttfb_ms"])
         status = "WARN" if count > MAX_REQUESTS_WARNING or ttfb > MAX_TTFB_WARNING_MS else "INFO"
-        warned |= status == "WARN"
         print(
             f"{status} profile={report['profile']} requests={count} "
             f"server_response_time={ttfb:.1f}ms url={report['url']}"
