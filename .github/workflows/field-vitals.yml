@@ -39,18 +39,10 @@ jobs:
           '
           mkdir -p evidence/crux
           printf 'target=%s\n' "$TARGET_URL" >> "$GITHUB_STEP_SUMMARY"
-      - name: Collect URL-level mobile and desktop p75
-        run: |
-          set -euo pipefail
-          node scripts/measure_crux.mjs --url "$TARGET_URL" --form-factor PHONE --output evidence/crux/url-phone.json
-          node scripts/measure_crux.mjs --url "$TARGET_URL" --form-factor DESKTOP --output evidence/crux/url-desktop.json
-      - name: Collect origin-level mobile and desktop p75
-        run: |
-          set -euo pipefail
-          ORIGIN="$(node --input-type=module -e 'process.stdout.write(new URL(process.env.TARGET_URL).origin)')"
-          node scripts/measure_crux.mjs --origin "$ORIGIN" --form-factor PHONE --output evidence/crux/origin-phone.json
-          node scripts/measure_crux.mjs --origin "$ORIGIN" --form-factor DESKTOP --output evidence/crux/origin-desktop.json
+      - name: Collect URL and origin field evidence
+        run: node scripts/collect_crux_evidence.mjs --url "$TARGET_URL" --output-dir evidence/crux
       - name: Retain raw field evidence
+
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
