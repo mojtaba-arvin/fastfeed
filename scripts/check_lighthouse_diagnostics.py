@@ -21,7 +21,7 @@ def collect(report_dirs: tuple[Path, ...] = REPORT_DIRS) -> list[dict[str, objec
     for directory in report_dirs:
         if not directory.is_dir():
             continue
-        for path in sorted(directory.glob("*.json")):
+        for path in sorted(directory.glob("lhr-*.json")):
             payload = json.loads(path.read_text(encoding="utf-8"))
             audits = payload.get("audits", {})
             requests = audits.get("network-requests", {}).get("details", {}).get("items")
