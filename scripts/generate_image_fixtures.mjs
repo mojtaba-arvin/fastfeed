@@ -31,7 +31,7 @@ const fixtures = [
 
 for (const fixture of fixtures) {
   const input = Buffer.from(artwork(fixture.width, fixture.height, fixture.transparent));
-  const image = sharp(input, { density: 96 });
+  const image = sharp(input);
   const destination = path.join(output, fixture.name);
   if (fixture.format === "png") {
     await image.png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(destination);
