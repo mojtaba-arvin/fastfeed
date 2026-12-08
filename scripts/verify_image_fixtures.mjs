@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
@@ -8,11 +8,13 @@ const root = path.resolve("src/content/articles/images/generated");
 const reportPath = path.resolve(process.argv[2] ?? ".image-evidence/image-pipeline.json");
 const fixtures = [
   { name: "landscape.jpg", widths: [320, 480, 768, 960], photo: true, alpha: false },
+  { name: "thumbnail.jpg", widths: [160, 240, 320], photo: true, alpha: false },
   { name: "portrait.jpg", widths: [320, 480], photo: true, alpha: false },
   { name: "transparent.png", widths: [320, 480], photo: false, alpha: true },
   { name: "high-resolution.jpg", widths: [480, 960, 1600], photo: true, alpha: false }
 ];
 const temporary = await import("node:fs/promises").then(({ mkdtemp }) => mkdtemp(path.join(os.tmpdir(), "fastfeed-image-fixtures-")));
+const previewDir = path.resolve(".image-evidence/previews");
 const started = performance.now();
 
 function psnr(left, right) {
@@ -39,6 +41,7 @@ try {
     fixtures: []
   };
   await mkdir(path.dirname(reportPath), { recursive: true });
+  await mkdir(previewDir, { recursive: true });
 
   for (const fixture of fixtures) {
     const sourcePath = path.join(root, fixture.name);
@@ -73,6 +76,11 @@ try {
         if (quality < 28) throw new Error(`Quality regression: ${fixture.name} ${format} ${width}px PSNR ${quality.toFixed(2)} dB`);
         if (fixture.photo && outputStats.size >= sourceStats.size) {
           throw new Error(`Responsive ${format} output is not smaller than ${fixture.name} source at ${width}px`);
+        }
+        if (width === fixture.widths[0] && format === "webp") {
+          const previewPath = path.join(previewDir, `${path.parse(fixture.name).name}-webp.webp`);
+          await copyFile(destination, previewPath);
+          fixtureReport.preview = path.relative(process.cwd(), previewPath);
         }
         fixtureReport.variants.push({
           format, width: metadata.width, height: metadata.height, bytes: outputStats.size,
