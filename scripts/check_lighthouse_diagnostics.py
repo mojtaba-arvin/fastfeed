@@ -91,7 +91,7 @@ def main() -> int:
     }
     output_path = Path(os.environ.get("FASTFEED_DIAGNOSTICS_OUTPUT", str(OUTPUT_PATH)))
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
+    output_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
     summary = [
         "### Lighthouse diagnostics (lab only)",
@@ -117,7 +117,7 @@ def main() -> int:
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
         with Path(summary_path).open("a", encoding="utf-8") as handle:
-            handle.write("\\n".join(summary) + "\\n")
+            handle.write("\n".join(summary) + "\n")
 
     print(
         f"Collected {len(reports)} Lighthouse samples. "
