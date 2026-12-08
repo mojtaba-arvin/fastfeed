@@ -37,6 +37,8 @@ jobs:
         run: npm run lhci
       - name: Run Lighthouse CI (desktop)
         run: npm run lhci:desktop
+      - name: Report per-route request count and lab TTFB
+        run: npm run check:lighthouse-diagnostics
       - name: Enforce transfer budgets
         run: python3 scripts/check_performance_budgets.py
       - name: Retain Lighthouse reports
