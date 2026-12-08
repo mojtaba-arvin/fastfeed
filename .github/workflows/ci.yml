@@ -53,12 +53,20 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Verify resolved dependency tree
         run: npm ls --depth=0
+      - name: Generate and verify CycloneDX SBOM in CI sandbox
+        run: |
+          npm sbom --sbom-format=cyclonedx --package-lock-only > "$RUNNER_TEMP/fastfeed-sbom.cdx.json"
+          python3 scripts/verify_sbom.py "$RUNNER_TEMP/fastfeed-sbom.cdx.json"
       - name: Audit complete dependency graph
         run: npm audit --audit-level=high
       - name: Run optimization regression tests
         run: npm test
-      - name: Build static site
-        run: npm run build
+      - name: Build static site and record Linux resource cost
+        run: |
+          mkdir -p .image-evidence
+          /usr/bin/time -f 'elapsed_seconds=%e max_rss_kb=%M' -o .image-evidence/build-resource.txt npm run build
+      - name: Verify raster fixture transforms and quality
+        run: npm run verify:image-fixtures
       - name: Verify Chrome is available for Lighthouse
         run: google-chrome --version
       - name: Run Lighthouse CI (mobile, three samples)
@@ -82,8 +90,16 @@ jobs:
             dist/
             .lighthouseci/reports/
             .lighthouseci/desktop-reports/
+            .image-evidence/
           if-no-files-found: error
           retention-days: 7
+      - name: Retain verified CycloneDX SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fastfeed-sbom-${{ github.sha }}
+          path: ${{ runner.temp }}/fastfeed-sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Verify sitemap integration with a test origin
         run: |
           SITE_URL=https://fastfeed.example npm run build
