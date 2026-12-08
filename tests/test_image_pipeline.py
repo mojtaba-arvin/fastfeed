@@ -44,7 +44,7 @@ class ResponsiveImagePipelineTests(unittest.TestCase):
             article = dist / "articles" / "static-first-publishing"
             listing = dist / "articles"
             article.mkdir(parents=True)
-            listing.mkdir(parents=True)
+            listing.mkdir(parents=True, exist_ok=True)
             picture = lambda src, loading, priority="": (
                 '<picture><source type="image/avif" srcset="cover.avif 320w" sizes="100vw">'
                 '<source type="image/webp" srcset="cover.webp 320w" sizes="100vw">'
