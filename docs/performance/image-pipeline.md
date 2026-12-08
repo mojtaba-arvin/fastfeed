@@ -17,7 +17,7 @@ Source images belong under `src/` for build-time transformation. Files under `pu
 
 ## Reproducible raster fixture matrix
 
-The build generates deterministic, local raster fixtures (no remote downloads or user data) before Astro runs:
+The build generates deterministic, local raster fixtures directly from raw RGBA pixel buffers (no SVG intermediate, remote downloads, or user data) before Astro runs:
 
 | Fixture | Source format | Dimensions | Purpose |
 | --- | --- | ---: | --- |
