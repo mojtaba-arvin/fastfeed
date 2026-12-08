@@ -24,6 +24,7 @@ function artwork(width, height, transparent = false) {
 
 const fixtures = [
   { name: "landscape.jpg", width: 1600, height: 900, format: "jpeg", quality: 90, transparent: false },
+  { name: "thumbnail.jpg", width: 640, height: 360, format: "jpeg", quality: 88, transparent: false },
   { name: "portrait.jpg", width: 720, height: 1080, format: "jpeg", quality: 90, transparent: false },
   { name: "transparent.png", width: 640, height: 420, format: "png", transparent: true },
   { name: "high-resolution.jpg", width: 4000, height: 3000, format: "jpeg", quality: 90, transparent: false }
