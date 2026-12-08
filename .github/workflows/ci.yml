@@ -53,6 +53,10 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Verify resolved dependency tree
         run: npm ls --depth=0
+      - name: Generate and verify CycloneDX SBOM in CI sandbox
+        run: |
+          npm sbom --sbom-format=cyclonedx --package-lock-only > "$RUNNER_TEMP/fastfeed-sbom.cdx.json"
+          python3 scripts/verify_sbom.py "$RUNNER_TEMP/fastfeed-sbom.cdx.json"
       - name: Audit complete dependency graph
         run: npm audit --audit-level=high
       - name: Run optimization regression tests
@@ -89,6 +93,13 @@ jobs:
             .image-evidence/
           if-no-files-found: error
           retention-days: 7
+      - name: Retain verified CycloneDX SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fastfeed-sbom-${{ github.sha }}
+          path: ${{ runner.temp }}/fastfeed-sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Verify sitemap integration with a test origin
         run: |
           SITE_URL=https://fastfeed.example npm run build
