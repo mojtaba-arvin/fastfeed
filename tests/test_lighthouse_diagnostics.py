@@ -1,8 +1,10 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -66,6 +68,33 @@ class LighthouseDiagnosticTests(unittest.TestCase):
                 self.assertEqual(diagnostics.main(), 0)
             finally:
                 diagnostics.REPORT_DIRS = original
+
+    def test_writes_machine_readable_report_and_github_step_summary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            reports = Path(directory) / "reports"
+            reports.mkdir()
+            payload = {
+                "requestedUrl": "http://localhost/articles/",
+                "audits": {
+                    "network-requests": {"details": {"items": [{"url": "/"} for _ in range(12)]}},
+                    "server-response-time": {"numericValue": 220.5},
+                },
+            }
+            (reports / "lhr-mobile.json").write_text(json.dumps(payload), encoding="utf-8")
+            output = Path(directory) / "diagnostics.json"
+            summary = Path(directory) / "step-summary.md"
+            with patch.object(diagnostics, "REPORT_DIRS", (reports,)), \
+                 patch.object(diagnostics, "OUTPUT_PATH", output), \
+                 patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+                self.assertEqual(diagnostics.main(), 0)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "passed")
+            self.assertFalse(report["fieldCoreWebVitals"])
+            self.assertEqual(report["samples"][0]["request_count"], 12)
+            self.assertEqual(report["samples"][0]["lab_server_response_time_ms"], 220.5)
+            markdown = summary.read_text(encoding="utf-8")
+            self.assertIn("Lighthouse diagnostics (lab only)", markdown)
+            self.assertIn("not field TTFB", markdown)
 
     def test_missing_lighthouse_metrics_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
