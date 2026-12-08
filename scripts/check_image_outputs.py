@@ -71,7 +71,7 @@ def verify(dist: Path = DIST) -> None:
     fallback = str(hero_img.get("src", "")).split("?", 1)[0].lower()
     if not fallback.endswith((".jpg", ".jpeg", ".png")):
         raise ValueError("Article picture must retain a JPEG/PNG img fallback for browsers without AVIF/WebP")
-    if not any(re.search(r"\\s\\d+w(?:,|$)", str(source.get("srcset", ""))) for source in hero_sources):
+    if not any(re.search(r"\s\d+w(?:,|$)", str(source.get("srcset", ""))) for source in hero_sources):
         raise ValueError("Article source sets must contain width-descriptor responsive candidates")
     if not hero_img.get("sizes") and not any(source.get("sizes") for source in hero_sources):
         raise ValueError("Article picture must declare responsive sizes")
