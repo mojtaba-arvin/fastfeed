@@ -1,24 +1,46 @@
 # Responsive editorial image pipeline
 
-## Selected implementation
+## Implementation contract
 
-Use Astro 7.4.14 `astro:assets` with the native `Picture` component. Sharp 0.35.6 is already resolved through Astro's image service in the locked dependency graph. Do not add a direct Sharp dependency or a second image optimizer unless exact Linux deployment evidence demonstrates a need.
+FastFeed uses Astro 7.4.14 `astro:assets` and the native `Picture` component. Sharp 0.35.6 is an explicit development dependency because the deterministic fixture generator and quality/size verifier invoke the same native transformation engine used by Astro. It is not imported by browser code or shipped as a runtime dependency.
 
-The source image belongs under `src/` when it needs build-time transformation. Files under `public/` are copied as-is and do not enter Astro's image optimization pipeline. Article frontmatter may provide `coverImage` and must provide a non-empty `coverImageAlt` whenever an image is present.
+Source images belong under `src/` for build-time transformation. Files under `public/` are copied as-is. Article frontmatter may provide `coverImage` and must provide non-empty `coverImageAlt` whenever an image is present.
 
 ## Rendering contract
 
-- `Picture` emits AVIF and WebP source sets with the browser-selected fallback.
-- Article cover widths are 480, 768, and 960 pixels; listing widths are 320, 480, and 768 pixels. The `sizes` attribute reflects the content column.
-- Astro emits intrinsic dimensions; CSS reserves a 3:2 media box to avoid image-induced layout shift.
+- `Picture` emits AVIF and WebP source sets with the browser-selected source fallback.
+- Article covers use responsive widths and a content-column `sizes` value.
+- Astro emits intrinsic dimensions; CSS reserves the media aspect ratio to avoid image-induced layout shift.
 - The article hero is eager with high fetch priority; listing thumbnails are lazy-loaded.
 - Meaningful alt text is required for every informative cover.
 - Sharp and transformation code remain build-time only; no image service code is shipped to the browser.
 
-## Automated acceptance
+## Reproducible raster fixture matrix
 
-After the production build, `scripts/check_image_outputs.py` fails closed unless the representative article and listing routes contain AVIF and WebP sources, intrinsic dimensions, alt text, correct hero priority, and lazy-loaded listing imagery. The existing production-output budget also accounts for generated image bytes. The Performance budgets workflow runs this check on Ubuntu after building the production site.
+The build generates deterministic, local raster fixtures (no remote downloads or user data) before Astro runs:
 
-## Fixture and visual-quality limitations
+| Fixture | Source format | Dimensions | Purpose |
+| --- | --- | ---: | --- |
+| Editorial landscape | JPEG | 1600×900 | Article hero / LCP path |
+| Editorial portrait | JPEG | 720×1080 | Portrait crop and responsive widths |
+| Transparent illustration | PNG | 640×420 | Alpha-channel preservation |
+| High-resolution editorial | JPEG | 4000×3000 | Large-source downscaling and memory pressure |
 
-The checked-in cover is a deterministic vector fixture for validating the complete Astro transformation path and browser markup. It is not a substitute for photographic JPEG/PNG fixtures or a human visual-quality review. Before claiming photographic quality acceptance, add representative licensed raster sources (landscape, portrait, transparent PNG and high-resolution photo), compare AVIF/WebP at target widths, and retain visual review plus Linux build/memory evidence. Synthetic vector conversion results must not be presented as photographic quality measurements.
+These are synthetic test images, not editorial photographs. They exercise actual JPEG/PNG decoders and AVIF/WebP encoders with reproducible inputs. They must not be described as photographic-quality acceptance.
+
+## Automated output and quality checks
+
+Run `npm run build` then `npm run verify:image-fixtures`. The verifier transforms every fixture to AVIF and WebP at multiple target widths, checks dimensions and alpha preservation, records source/output byte counts, and computes PSNR against the resized source. It fails on malformed output, wrong dimensions, lost transparency, PSNR below 28 dB, or a photo-like JPEG derivative that is not smaller than its source.
+
+`scripts/check_image_outputs.py` separately inspects the actual built article and listing HTML for AVIF/WebP sources, intrinsic dimensions, meaningful alt text, eager/high-priority hero behavior, and lazy-loaded listing imagery. The CI build retains the machine-readable fixture report and Linux build resource measurements.
+
+Gzip/Brotli measurements are useful for HTML/CSS/JSON but are not a meaningful optimization target for already-compressed AVIF/WebP/WOFF2 files.
+
+## Remaining human acceptance
+
+The synthetic fixtures establish deterministic format, transform, size, alpha, and quality-regression coverage. They do not replace:
+- representative licensed editorial photographs and a human visual review at desktop/mobile sizes;
+- browser-level AVIF/WebP fallback review on the supported browser matrix;
+- a measured production content mix.
+
+Keep Issue #26 open until those human/photo-specific checks are recorded alongside exact-head Linux Docker evidence. Do not claim photo quality from vector or synthetic fixtures.
