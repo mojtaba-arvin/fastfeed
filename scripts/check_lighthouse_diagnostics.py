@@ -12,11 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_DIRS = (ROOT / ".lighthouseci/reports", ROOT / ".lighthouseci/desktop-reports")
-MAX_REQUESTS_WARNING = 30
+MAX_REQUESTS_HARD_LIMIT = 30
 MAX_TTFB_WARNING_MS = 600
 
 
-def collect(report_dirs: tuple[Path, ...] = REPORT_DIRS) -> list[dict[str, object]]:
+def collect(report_dirs: tuple[Path, ...] | None = None) -> list[dict[str, object]]:
+    if report_dirs is None:
+        report_dirs = REPORT_DIRS
     reports: list[dict[str, object]] = []
     for directory in report_dirs:
         if not directory.is_dir():
@@ -59,20 +61,30 @@ def main() -> int:
         print(f"Lighthouse diagnostic collection failed: {exc}", file=sys.stderr)
         return 2
 
+    failed = False
+    ttfb_warnings = 0
     for report in reports:
         count = int(report["request_count"])
         ttfb = float(report["ttfb_ms"])
-        status = "WARN" if count > MAX_REQUESTS_WARNING or ttfb > MAX_TTFB_WARNING_MS else "INFO"
+        request_failed = count > MAX_REQUESTS_HARD_LIMIT
+        ttfb_warn = ttfb > MAX_TTFB_WARNING_MS
+        failed |= request_failed
+        ttfb_warnings += int(ttfb_warn)
+        status = "FAIL" if request_failed else ("WARN" if ttfb_warn else "PASS")
         print(
             f"{status} profile={report['profile']} requests={count} "
             f"server_response_time={ttfb:.1f}ms url={report['url']}"
         )
     print(
         f"Collected {len(reports)} Lighthouse samples. "
-        f"Initial warning thresholds: requests>{MAX_REQUESTS_WARNING}, "
-        f"server-response-time>{MAX_TTFB_WARNING_MS}ms. "
-        "These thresholds are diagnostic only; server-response-time is lab TTFB, not field CWV."
+        f"Hard request-count limit: {MAX_REQUESTS_HARD_LIMIT} per sample; "
+        f"lab TTFB warning threshold: {MAX_TTFB_WARNING_MS}ms "
+        f"({ttfb_warnings} warning sample(s)). "
+        "Lab server-response-time is not field TTFB or a Core Web Vital."
     )
+    if failed:
+        print("One or more routes exceeded the hard request-count budget.", file=sys.stderr)
+        return 1
     return 0
 
 
