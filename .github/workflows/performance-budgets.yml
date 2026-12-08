@@ -55,6 +55,7 @@ jobs:
           path: |
             .lighthouseci/reports/
             .lighthouseci/desktop-reports/
+            .lighthouseci/performance-diagnostics.json
             .image-evidence/
           if-no-files-found: warn
           retention-days: 30
