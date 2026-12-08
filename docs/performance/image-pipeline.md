@@ -22,6 +22,7 @@ The build generates deterministic, local raster fixtures (no remote downloads or
 | Fixture | Source format | Dimensions | Purpose |
 | --- | --- | ---: | --- |
 | Editorial landscape | JPEG | 1600×900 | Article hero / LCP path |
+| Editorial thumbnail | JPEG | 640×360 | Listing-card and small responsive widths |
 | Editorial portrait | JPEG | 720×1080 | Portrait crop and responsive widths |
 | Transparent illustration | PNG | 640×420 | Alpha-channel preservation |
 | High-resolution editorial | JPEG | 4000×3000 | Large-source downscaling and memory pressure |
@@ -32,7 +33,7 @@ These are synthetic test images, not editorial photographs. They exercise actual
 
 Run `npm run build` then `npm run verify:image-fixtures`. The verifier transforms every fixture to AVIF and WebP at multiple target widths, checks dimensions and alpha preservation, records source/output byte counts, and computes PSNR against the resized source. It fails on malformed output, wrong dimensions, lost transparency, PSNR below 28 dB, or a photo-like JPEG derivative that is not smaller than its source.
 
-`scripts/check_image_outputs.py` separately inspects the actual built article and listing HTML for AVIF/WebP sources, intrinsic dimensions, meaningful alt text, eager/high-priority hero behavior, and lazy-loaded listing imagery. The CI build retains the machine-readable fixture report and Linux build resource measurements.
+`scripts/check_image_outputs.py` separately inspects the actual built article and listing HTML for AVIF/WebP sources, intrinsic dimensions, meaningful alt text, eager/high-priority hero behavior, and lazy-loaded listing imagery. The CI build retains the machine-readable fixture report, selected WebP previews for visual inspection, and Linux build resource measurements.
 
 Gzip/Brotli measurements are useful for HTML/CSS/JSON but are not a meaningful optimization target for already-compressed AVIF/WebP/WOFF2 files.
 
