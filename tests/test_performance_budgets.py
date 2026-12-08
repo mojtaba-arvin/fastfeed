@@ -117,6 +117,8 @@ class PerformanceBudgetTests(unittest.TestCase):
         self.assertIn("lighthouse-reports-${{ github.sha }}", workflow)
         self.assertIn(".lighthouseci/reports/", workflow)
         self.assertIn(".lighthouseci/desktop-reports/", workflow)
+        self.assertIn(".lighthouseci/performance-diagnostics.json", workflow)
+        self.assertIn("run: npm run check:lighthouse-diagnostics", workflow)
 
 
 if __name__ == "__main__":
