@@ -29,8 +29,8 @@ const formatDate = (date: Date) =>
                   src={article.data.coverImage}
                   alt={article.data.coverImageAlt ?? ""}
                   formats={["avif", "webp"]}
-                  widths={[320, 480, 768]}
-                  sizes="(max-width: 38rem) 100vw, 768px"
+                  widths={[240, 320, 480]}
+                  sizes="(max-width: 38rem) 100vw, 480px"
                   loading="lazy"
                 />
               </a>

@@ -54,8 +54,8 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c
               src={entry.data.coverImage}
               alt={entry.data.coverImageAlt ?? ""}
               formats={["avif", "webp"]}
-              widths={[480, 768, 960]}
-              sizes="(max-width: 52rem) 100vw, 832px"
+              widths={[320, 480]}
+              sizes="(max-width: 52rem) 100vw, 480px"
               loading="eager"
               fetchpriority="high"
             />
