@@ -28,6 +28,45 @@ class LighthouseDiagnosticTests(unittest.TestCase):
             self.assertEqual(result[0]["ttfb_ms"], 123.4)
             self.assertEqual(result[0]["url"], "http://localhost/articles/")
 
+
+    def test_request_count_over_hard_limit_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            reports = Path(directory) / "reports"
+            reports.mkdir()
+            payload = {
+                "requestedUrl": "http://localhost/articles/",
+                "audits": {
+                    "network-requests": {"details": {"items": [{"url": "/"} for _ in range(31)]}},
+                    "server-response-time": {"numericValue": 123.4},
+                },
+            }
+            (reports / "lhr-over-budget.json").write_text(json.dumps(payload), encoding="utf-8")
+            original = diagnostics.REPORT_DIRS
+            try:
+                diagnostics.REPORT_DIRS = (reports,)
+                self.assertEqual(diagnostics.main(), 1)
+            finally:
+                diagnostics.REPORT_DIRS = original
+
+    def test_request_count_at_limit_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            reports = Path(directory) / "reports"
+            reports.mkdir()
+            payload = {
+                "requestedUrl": "http://localhost/articles/",
+                "audits": {
+                    "network-requests": {"details": {"items": [{"url": "/"} for _ in range(30)]}},
+                    "server-response-time": {"numericValue": 123.4},
+                },
+            }
+            (reports / "lhr-at-budget.json").write_text(json.dumps(payload), encoding="utf-8")
+            original = diagnostics.REPORT_DIRS
+            try:
+                diagnostics.REPORT_DIRS = (reports,)
+                self.assertEqual(diagnostics.main(), 0)
+            finally:
+                diagnostics.REPORT_DIRS = original
+
     def test_missing_lighthouse_metrics_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             reports = Path(directory) / "reports"

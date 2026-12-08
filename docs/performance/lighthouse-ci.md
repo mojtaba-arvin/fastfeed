@@ -37,3 +37,10 @@ Request count and lab server-response-time thresholds are deliberately warning-o
 ## Privacy and reproducibility
 
 The filesystem target keeps reports within the CI workspace; only the configured workflow artifact is retained. Do not upload private preview content or authenticated pages. Keep the Lighthouse and Chrome versions, commit SHA, route, device profile, and report files together when comparing runs.
+
+
+## Current deterministic diagnostic gate
+
+The per-route Lighthouse diagnostic enforces a hard maximum of 30 network requests per sample. A route above that ceiling fails the Performance budgets job. The ceiling is an explicit engineering budget, not a claim about field Core Web Vitals.
+
+Lab `server-response-time` remains warning-only above 600 ms while repeated-run variance is characterized on the GitHub-hosted runner. It is not field TTFB and must not be presented as a Core Web Vital. LCP, CLS and TBT remain Lighthouse lab metrics with their existing warning-only assertions until representative routes and repeated samples support defensible calibration.
