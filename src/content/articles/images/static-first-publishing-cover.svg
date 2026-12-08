@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
-<title id="title">Static-first publishing landscape</title><desc id="desc">Layered hills beneath a bright sun, illustrating a lightweight publishing foundation.</desc>
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#285b86"/><stop offset="1" stop-color="#a8c6c1"/></linearGradient><linearGradient id="hill" x2="0" y2="1"><stop stop-color="#547d70"/><stop offset="1" stop-color="#203f3b"/></linearGradient></defs>
-<rect width="1200" height="800" fill="url(#sky)"/><circle cx="920" cy="190" r="92" fill="#f6d391"/>
-<path d="M0 560 245 260 500 565 760 300 1200 590V800H0Z" fill="#426d65"/><path d="m0 665 340-230 310 255 310-245 240 190v165H0Z" fill="url(#hill)"/>
-<path d="M0 740q250-90 500 0t700-10v70H0Z" fill="#193633"/></svg>

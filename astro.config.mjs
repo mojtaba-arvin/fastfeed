@@ -28,10 +28,6 @@ export default defineConfig({
       ]
     : [],
   output: "static",
-  image: {
-    // Only repository-controlled SVG sources are used; never process user-uploaded SVGs.
-    dangerouslyProcessSVG: true
-  },
   vite: {
     css: {
       modules: {
