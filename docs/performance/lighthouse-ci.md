@@ -4,7 +4,7 @@ FastFeed uses `@lhci/cli@0.16.1` as a development-only tool. It is not imported 
 
 ## Run locally
 
-Run `npm ci`, then `npm run build`, then `npm run lhci` for mobile and `npm run lhci:desktop` for desktop.
+Run `npm ci`, then `npm run build`, then `npm run lhci` for mobile and `npm run lhci:desktop` for desktop. Run `npm run check:lighthouse-diagnostics` after both profiles to print per-sample request counts and Lighthouse server-response-time.
 
 A compatible Chrome/Chromium installation is required. The default configuration uses Lighthouse's mobile preset; the desktop configuration explicitly uses the desktop preset. GitHub Actions verifies the runner's `google-chrome` binary before collecting reports.
 
@@ -16,8 +16,9 @@ A compatible Chrome/Chromium installation is required. The default configuration
 - Uses the filesystem upload target. No public report hosting, LHCI server, API key, GitHub App, or paid service is required.
 - Uploads reports as a workflow artifact.
 - Accessibility, best-practices, SEO, and browser console errors are blocking assertions; performance score and numeric timing/byte budgets begin as warnings until repeated runs establish variance.
+- Prints request count and `server-response-time` for every Lighthouse JSON sample, split by mobile/desktop and route. Missing reports or missing audit metrics fail the diagnostics step.
 
-## Initial assertions
+## Initial assertions and diagnostics
 
 - Accessibility, best-practices and SEO category scores: fail below 0.95.
 - Browser console errors: fail.
@@ -28,8 +29,10 @@ A compatible Chrome/Chromium installation is required. The default configuration
 - Mobile FCP: warning above 1.5 s; desktop FCP: warning above 1.0 s.
 - Mobile Speed Index: warning above 2.0 s; desktop Speed Index: warning above 1.5 s.
 - Total byte weight: warning above 500 KB.
+- Request count: initial diagnostic warning above 30 requests per sample.
+- Lighthouse `server-response-time`: initial diagnostic warning above 600 ms per sample.
 
-These are initial lab thresholds, not field Core Web Vitals. TBT is not INP. Field LCP/INP/CLS must be evaluated separately from CrUX and Search Console at the 75th percentile on mobile and desktop.
+Request count and lab server-response-time thresholds are deliberately warning-only until repeated exact-runner evidence supports a stable hard gate. Lighthouse server-response-time is a lab TTFB diagnostic; it is not field TTFB and neither it nor TBT should be labelled as INP. These thresholds do not replace field LCP/INP/CLS from CrUX and Search Console at p75 on mobile and desktop.
 
 ## Privacy and reproducibility
 
