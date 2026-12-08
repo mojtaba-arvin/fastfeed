@@ -21,6 +21,14 @@ class ResponsiveImagePipelineTests(unittest.TestCase):
         self.assertEqual(parser.pictures[0]["formats"], {"image/avif", "image/webp"})
         self.assertEqual(parser.pictures[0]["image"]["width"], "960")
 
+    def test_raster_fixture_matrix_covers_required_source_classes(self):
+        generator = (ROOT / "scripts" / "generate_image_fixtures.mjs").read_text(encoding="utf-8")
+        verifier = (ROOT / "scripts" / "verify_image_fixtures.mjs").read_text(encoding="utf-8")
+        for fixture in ("landscape.jpg", "portrait.jpg", "thumbnail.jpg", "transparent.png", "high-resolution.jpg"):
+            self.assertIn(fixture, generator)
+            self.assertIn(fixture, verifier)
+        self.assertIn(".image-evidence/previews", verifier)
+
     def test_missing_routes_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(FileNotFoundError):
