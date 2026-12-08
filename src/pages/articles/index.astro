@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const articles = (await getCollection("articles", ({ data }) => !data.draft))
@@ -22,6 +23,18 @@ const formatDate = (date: Date) =>
       <div class="article-list">
         {articles.map((article) => (
           <article class="article-card">
+            {article.data.coverImage && (
+              <a class="article-card-cover" href={`/articles/${article.id}/`} aria-label={`Read ${article.data.title}`}>
+                <Picture
+                  src={article.data.coverImage}
+                  alt={article.data.coverImageAlt ?? ""}
+                  formats={["avif", "webp"]}
+                  widths={[320, 480, 768]}
+                  sizes="(max-width: 38rem) 100vw, 768px"
+                  loading="lazy"
+                />
+              </a>
+            )}
             <p class="article-meta">
               <time datetime={article.data.pubDate.toISOString()}>{formatDate(article.data.pubDate)}</time>
               <span> · {article.data.author}</span>
