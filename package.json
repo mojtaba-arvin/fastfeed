@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=22.23.4" },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/generate_image_fixtures.mjs && astro dev",
     "build": "node scripts/generate_image_fixtures.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
