@@ -16,7 +16,9 @@ MAX_REQUESTS_HARD_LIMIT = 30
 MAX_TTFB_WARNING_MS = 600
 
 
-def collect(report_dirs: tuple[Path, ...] = REPORT_DIRS) -> list[dict[str, object]]:
+def collect(report_dirs: tuple[Path, ...] | None = None) -> list[dict[str, object]]:
+    if report_dirs is None:
+        report_dirs = REPORT_DIRS
     reports: list[dict[str, object]] = []
     for directory in report_dirs:
         if not directory.is_dir():
