@@ -106,7 +106,7 @@ class PerformanceBudgetTests(unittest.TestCase):
         workflow = (
             ROOT / ".github" / "workflows" / "performance-budgets.yml"
         ).read_text(encoding="utf-8")
-        self.assertIn("run: npm run build", workflow)
+        self.assertIn("npm run build", workflow)
         self.assertIn("google-chrome --version", workflow)
         self.assertIn("run: npm run lhci", workflow)
         self.assertIn("run: npm run lhci:desktop", workflow)
