@@ -21,7 +21,16 @@ The collector deliberately does not convert TBT into INP and does not infer a Co
 
 ### URL-level and origin-level queries
 
-Run each device profile separately. CrUX uses `PHONE` for mobile and `DESKTOP` for desktop.
+Run the complete four-query collection locally with one command. This is the same collector invoked by the GitHub Actions workflow; it requires only Node.js and the operator-provided environment variable, and it writes four raw JSON reports plus a manifest into a new output directory:
+
+```sh
+export CRUX_API_KEY='your-api-key'
+node scripts/collect_crux_evidence.mjs --url https://www.example.com/articles/example/ --output-dir evidence/crux/manual-run-01
+```
+
+The manifest is marked `available` only when all four URL/origin and PHONE/DESKTOP reports are available. Partial, insufficient-data, and scope-mismatch responses remain explicitly `incomplete`; they are not converted into passes. The collector refuses to overwrite existing report files. Choose a new output directory for each run.
+
+For a single-scope diagnostic, run each device profile separately. CrUX uses `PHONE` for mobile and `DESKTOP` for desktop.
 
 ```sh
 export CRUX_API_KEY='your-api-key'
