@@ -27,7 +27,7 @@ class LighthouseDiagnosticTests(unittest.TestCase):
             result = diagnostics.collect((reports,))
             self.assertEqual(len(result), 1)
             self.assertEqual(result[0]["request_count"], 7)
-            self.assertEqual(result[0]["ttfb_ms"], 123.4)
+            self.assertEqual(result[0]["lab_server_response_time_ms"], 123.4)
             self.assertEqual(result[0]["url"], "http://localhost/articles/")
 
 
