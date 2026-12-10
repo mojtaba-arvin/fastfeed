@@ -68,8 +68,9 @@
         "manifest_desired_commit": "8b5b5f6eb23ff5db7aa5f75d2f2a710732a5a722",
         "target_config_and_lock_ref": "1e7789d9948655adafc62615d00926d4049377cb",
         "target_lock_version": "0.1.0-dev.7",
-        "bootstrap_source_expected_commit": "29586ae",
-        "status": "NOT_ALIGNED"
+        "bootstrap_source_expected_commit": "29586ae1812de18759eea13b35877711d67be4bb",
+        "status": "NOT_ALIGNED",
+        "bootstrap_source_expected_version": "0.1.0-dev.16"
       }
     }
   },
