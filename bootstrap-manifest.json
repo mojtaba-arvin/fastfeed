@@ -250,7 +250,7 @@
       },
       ".github/workflows/agent-task.yml": {
         "owner": "bootstrap-managed",
-        "sha256": "9e5e0d9371cf7ea91662839766f96d41daccf0db13ce2b81b6e0b1250129d091",
+        "sha256": "ff72270e8f8b81b9ad75694df2250268ffc9c8032eeaf26a1194119f5e2256d1",
         "source_path": ".github/workflows/agent-task.yml"
       },
       ".github/workflows/initialize-template.yml": {
@@ -258,7 +258,7 @@
       },
       ".github/workflows/template-update.yml": {
         "owner": "bootstrap-managed",
-        "sha256": "d7665fc26f9f10b0e6eedd0d50b66499bfb64d50df051d7bc4a93a1657452d4c",
+        "sha256": "87237e416f52a6806c9e12d616e637eaaacf76b126b500b8ba0082efae79e3fd",
         "source_path": ".github/workflows/template-update.yml"
       },
       "agent-customizations/README.md": {
