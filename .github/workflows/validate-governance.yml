@@ -3,7 +3,7 @@ name: Governance
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-    branches: [main, chore/issue-4-bootstrap-astro-foundation]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
