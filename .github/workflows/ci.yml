@@ -2,9 +2,9 @@ name: Build
 
 on:
   pull_request:
-    branches: [main, chore/issue-4-bootstrap-astro-foundation]
+    branches: [main]
   push:
-    branches: [main, chore/issue-4-bootstrap-astro-foundation]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
