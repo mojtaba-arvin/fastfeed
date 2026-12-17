@@ -4,11 +4,11 @@
 
 1. Author small native CSS and Astro component styles.
 2. Purge unused selectors with `@fullhuman/postcss-purgecss@9.1.0` in production only.
-3. Minify the remaining CSS with Lightning CSS 1.33.0 through Vite 8.4.1's `build.cssMinify`.
+3. Minify the remaining CSS with Lightning CSS 1.33.0 through Vite 8.4.2's `build.cssMinify`.
 4. Let the delivery layer apply Brotli or gzip.
 5. Measure each route and repeat visit; do not optimize raw bytes at the expense of transfer bytes or caching.
 
-Astro 7.4.14 owns the framework build. PostCSS 8.5.34 remains the transformation engine so PurgeCSS can run in its supported plugin interface. The full Lightning CSS transformer is not enabled; Lightning CSS is selected as Vite's CSS minifier.
+Astro 7.5.1 owns the framework build. PostCSS 8.5.34 remains the transformation engine so PurgeCSS can run in its supported plugin interface. The full Lightning CSS transformer is not enabled; Lightning CSS is selected as Vite's CSS minifier.
 
 ## Dynamic class safety
 
