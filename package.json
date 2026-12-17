@@ -30,7 +30,7 @@
   "devDependencies": {
     "@astrojs/sitemap": "3.7.8",
     "@fullhuman/postcss-purgecss": "9.1.0",
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "esbuild": "0.28.2",
     "lightningcss": "1.33.0",
     "mini-css-class-name": "0.16.0",
