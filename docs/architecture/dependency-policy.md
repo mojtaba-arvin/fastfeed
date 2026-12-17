@@ -26,7 +26,7 @@ For every candidate, record:
 | CSS pruning | PurgeCSS 9.1.0 + PostCSS 8.5.35 | Removes unused selectors before Lightning CSS. Requires dynamic class safelist and regression tests. |
 | HTML compression | Astro compressHTML | Native HTML whitespace compression; no duplicate minifier. |
 | Images | Astro image service + Sharp 0.35.6 | Sharp is already resolved through Astro's optional dependency. |
-| Sitemap | @astrojs/sitemap 3.7.8 | Official integration aligned to Astro 7.4.14; requires SITE_URL. |
+| Sitemap | @astrojs/sitemap 3.7.8 | Official integration aligned to Astro 7.5.1; requires SITE_URL. |
 | CSS Module identifiers | mini-css-class-name 0.16.0 | Use only through Vite CSS Modules; it rewrites module mapping and CSS together, never global/CMS classes. |
 | CSS framework | Not installed | Native CSS is smaller for the current design surface. |
 | UI renderer | Not installed | No interactive island requirement yet. |
