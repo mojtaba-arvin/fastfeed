@@ -1,28 +1,28 @@
 # Dependency and compatibility matrix
 
-**Research snapshot:** 2026-12-03. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation package manifest pins Astro 7.4.14; its managed Vite dependency resolves to 8.4.0. Sharp resolves to 0.35.6 on Node >=22.23.4.
+**Research snapshot:** 2026-12-17. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation package manifest pins Astro 7.5.1; its managed Vite dependency resolves to 8.4.2. Sharp resolves to 0.35.6 on Node >=22.23.4.
 
 | Layer | Selected baseline | Compatibility / evidence | Status |
 | --- | --- | --- | --- |
-| Runtime | Node.js >=22.23.4 | Satisfies Astro 7.4.14 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
-| Framework | Astro 7.4.14 pinned and locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
-| Bundler | Vite 8.4.1 resolved by Astro 7.4.14 | Astro-managed; do not install/pin a second Vite. | Selected |
+| Runtime | Node.js >=22.23.4 | Satisfies Astro 7.5.1 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
+| Framework | Astro 7.5.1 pinned and locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
+| Bundler | Vite 8.4.2 resolved by Astro 7.5.1 | Astro-managed; do not install/pin a second Vite. | Selected |
 | Language | TypeScript strictest preset | Astro strictest config; no browser runtime cost. | Selected |
-| Package manager | npm | Lockfile is committed; CI must use npm ci after lockfile workflow completes. | Selected |
+| Package manager | npm | Lockfile is committed; CI uses npm ci. | Selected |
 | HTML whitespace compression | Astro compressHTML | Native transform; no second HTML minifier installed. | Selected |
-| CSS unused-selector removal | @fullhuman/postcss-purgecss 9.1.0 | PostCSS 8 plugin, Node >=22.12; dev-only. Dynamic classes and Astro scope selectors are protected/tested. | Installed; production build gate pending |
-| CSS Module class names | mini-css-class-name 0.16.0 | Zero-dependency MIT generator used through Vite css.modules.generateScopedName in production; limited to .module.css imports. Small upstream adoption means keep the integration isolated and covered by deterministic tests. | Installed; regression test and output check pending |
-| CSS minification | lightningcss 1.33.0 | Vite 8 uses Lightning CSS by default; FastFeed explicitly pins 1.33.0. Native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI pending |
+| CSS unused-selector removal | @fullhuman/postcss-purgecss 9.1.0 | PostCSS 8 plugin, Node >=22.12; dev-only. Dynamic classes and Astro scope selectors are protected/tested. | Production build and exact-head CI verified |
+| CSS Module class names | mini-css-class-name 0.16.0 | Zero-dependency MIT generator used through Vite css.modules.generateScopedName in production; limited to .module.css imports. Small upstream adoption means keep the integration isolated and covered by deterministic tests. | Regression tests and exact-head output checks verified |
+| CSS minification | lightningcss 1.33.0 | Vite 8 uses Lightning CSS by default; FastFeed explicitly pins 1.33.0. Native package binaries require Linux/Docker verification. MPL-2.0. | Installed/configured; exact-head CI verified |
 | JS minification | terser 5.51.4 | Vite 8 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
 | esbuild | 0.28.2 | Dev optional peer | Pinned above Vite 8's optional peer range to avoid npm resolving the vulnerable 0.27.x/0.28.0 versions. Not selected as the production minifier. MIT. | Installed |
-| PostCSS | 8.5.34 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
-| Lab performance audits | @lhci/cli 0.16.1 | Dev-only Lighthouse CI; Node >=22.19, three mobile + three desktop samples, local Chrome and filesystem reports; no external report service. Its transitive tree emits deprecation warnings for inflight, rimraf 3 and glob 7; full npm audit passes, but monitor upstream maintenance. | Installed/configured; exact-head CI pending |
+| PostCSS | 8.5.35 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
+| Lab performance audits | @lhci/cli 0.17.0 | Dev-only Lighthouse CI; Node >=22.19, three mobile + three desktop samples, local Chrome and filesystem reports; no external report service. Its transitive tree emits deprecation warnings for inflight, rimraf 3 and glob 7; full npm audit passes, but monitor upstream maintenance. | Installed/configured; exact-head CI verified |
 | Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
-| Sitemap | @astrojs/sitemap 3.7.7 | Version from Astro 7.4.14 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
+| Sitemap | @astrojs/sitemap 3.7.8 | Version from Astro 7.5.1 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
 | UI islands | None | Add official @astrojs/preact only for a proven interactive requirement. | Deferred |
 | Analytics | None | CrUX/Search Console field data first; no third-party JS by default. | Excluded |
 | Browser testing | Playwright | Dev-only; install after route/content fixtures exist. | Planned |
-| Performance audit | Lighthouse CI | Dev-only; collect repeated production-build samples before blocking score gates. | Planned |
+| Performance audit | Lighthouse CI | Dev-only; collect repeated production-build samples before blocking score gates. | Configured; exact-head CI verified |
 | Delivery compression | Brotli/Gzip at CDN or server | Separate from build minification; verify actual Content-Encoding and cache headers. | Docker gzip configured; Brotli/CDN verification pending |
 | Deployment | Static host/CDN | No server adapter required for current static output. | Selected |
 
@@ -55,8 +55,8 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 
 ## Primary sources
 
-- [Astro 7.4.14 package manifest](https://github.com/withastro/astro/blob/astro@7.4.14/packages/astro/package.json)
-- [Astro 7.4.14 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@7.4.14/packages/integrations/sitemap/package.json)
+- [Astro 7.5.1 package manifest](https://github.com/withastro/astro/blob/astro@7.5.1/packages/astro/package.json)
+- [Astro 7.5.1 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@7.5.1/packages/integrations/sitemap/package.json)
 - [Astro 7 image optimization](https://docs.astro.build/en/guides/images/)
 - [Astro 7 configuration reference](https://docs.astro.build/en/reference/configuration-reference/)
 - [Vite 8 build options](https://v8.vite.dev/config/build-options)
@@ -69,4 +69,4 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 
 ## Validation still required
 
-The package lock proves resolution, not behavior. Require clean npm ci, unit tests, production Astro build, Docker build, and CSS/HTML/image output measurements on the exact PR head. Review transitive licenses and advisories on each dependency update.
+The package lock proves resolution, not behavior. Exact-head CI for PRs #124–#128 passed governance, production build, Docker smoke, CSS pipeline benchmark, semantic HTML, output budgets, commit-message policy, and npm dependency audit. Continue requiring those checks on every future dependency PR. Review transitive licenses and advisories on each dependency update.
