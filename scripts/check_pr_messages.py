@@ -17,6 +17,12 @@ def flatten_pages(value):
         raise ValueError("unexpected GitHub commits response shape")
 
 
+def is_github_merge_commit(item) -> bool:
+    """Identify GitHub-generated merge commits by their multiple parent records."""
+    parents = item.get("parents")
+    return isinstance(parents, list) and len(parents) > 1
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print("usage: check_pr_messages.py COMMITS_JSON PR_TITLE_FILE", file=sys.stderr)
@@ -31,10 +37,12 @@ def main() -> int:
         print(f"Unable to validate complete PR metadata: {exc}", file=sys.stderr)
         return 2
 
+    authored_commits = [item for item in commits if not is_github_merge_commit(item)]
+    skipped_merge_commits = len(commits) - len(authored_commits)
     failures = []
     for label, message in [("PR title", title)] + [
         (f"commit {item.get('sha', '<unknown>')}", item["commit"].get("message"))
-        for item in commits
+        for item in authored_commits
     ]:
         if not isinstance(message, str):
             failures.append(f"{label}: missing or malformed commit message")
@@ -46,7 +54,8 @@ def main() -> int:
         for failure in failures:
             print(f"Invalid: {failure}", file=sys.stderr)
         return 1
-    print(f"Validated PR title and {len(commits)} commit messages.")
+    suffix = f" ({skipped_merge_commits} GitHub-generated merge commit(s) skipped)" if skipped_merge_commits else ""
+    print(f"Validated PR title and {len(authored_commits)} commit messages{suffix}.")
     return 0
 
 

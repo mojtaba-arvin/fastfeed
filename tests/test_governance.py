@@ -63,6 +63,16 @@ class WorkflowBranchExemptionTests(unittest.TestCase):
         self.assertIn("commit-message-policy", workflow)
 
 
+class PendingWorkWorkflowTests(unittest.TestCase):
+    def test_refresh_admits_declared_pull_request_lifecycle_events(self):
+        workflow = (ROOT / ".github/workflows/pending-actions.yml").read_text(encoding="utf-8")
+        self.assertIn("pull_request_target:", workflow)
+        self.assertIn("types: [opened, reopened, synchronize, closed, ready_for_review, converted_to_draft]", workflow)
+        self.assertIn("github.event_name == 'pull_request_target'", workflow)
+        self.assertIn("ref: " + "${{ github.event.repository.default_branch }}", workflow)
+        self.assertNotIn("ref: " + "${{ github.event.pull_request.head.sha }}", workflow)
+
+
 class CommitMessageTests(unittest.TestCase):
     def test_valid_subjects(self):
         for message in (
@@ -111,6 +121,24 @@ class CommitMessageTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("2 commit messages", result.stdout)
+
+    def test_pr_message_audit_skips_only_github_generated_merge_commits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            commits = Path(directory) / "commits.json"
+            title = Path(directory) / "title.txt"
+            commits.write_text(json.dumps([[
+                {"sha": "first", "parents": [{"sha": "base"}], "commit": {"message": "feat: add feed reader"}},
+                {"sha": "merge", "parents": [{"sha": "base"}, {"sha": "head"}], "commit": {"message": "Merge branch 'main' into fix/example"}},
+                {"sha": "head", "parents": [{"sha": "first"}], "commit": {"message": "fix: preserve empty metadata"}},
+            ]]), encoding="utf-8")
+            title.write_text("fix: keep PR metadata valid", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/check_pr_messages.py"), str(commits), str(title)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("2 commit messages", result.stdout)
+            self.assertIn("1 GitHub-generated merge commit(s) skipped", result.stdout)
 
     def test_pr_message_audit_rejects_invalid_title_and_non_head_commit(self):
         with tempfile.TemporaryDirectory() as directory:
