@@ -69,8 +69,8 @@ class PendingWorkWorkflowTests(unittest.TestCase):
         self.assertIn("pull_request_target:", workflow)
         self.assertIn("types: [opened, reopened, synchronize, closed, ready_for_review, converted_to_draft]", workflow)
         self.assertIn("github.event_name == 'pull_request_target'", workflow)
-        self.assertIn("ref: \${{ github.event.repository.default_branch }}", workflow)
-        self.assertNotIn("ref: \${{ github.event.pull_request.head.sha }}", workflow)
+        self.assertIn("ref: " + "${{ github.event.repository.default_branch }}", workflow)
+        self.assertNotIn("ref: " + "${{ github.event.pull_request.head.sha }}", workflow)
 
 
 class CommitMessageTests(unittest.TestCase):
