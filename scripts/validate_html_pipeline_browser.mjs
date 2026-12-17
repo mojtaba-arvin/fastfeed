@@ -143,7 +143,7 @@ async function measureVariant(name) {
   try {
     browser = await puppeteer.launch({
       executablePath: process.env.CHROME_BIN || "google-chrome",
-      headless: "shell",
+      headless: true,
       userDataDir: profile,
       args: [
         "--no-sandbox",
