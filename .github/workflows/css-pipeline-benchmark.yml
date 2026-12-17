@@ -76,11 +76,10 @@ jobs:
         run: npm run benchmark:css
       - name: Benchmark Astro inline stylesheet modes
         run: npm run benchmark:html
-      - name: Install matching Chrome Headless Shell
+      - name: Use runner-provided Chrome for headless benchmarks
         shell: bash
         run: |
-          chrome_version="$(google-chrome --product-version)"
-          chrome_bin="$(./node_modules/.bin/browsers install "chrome-headless-shell@${chrome_version}" --format '{{path}}')"
+          chrome_bin="$(command -v google-chrome)"
           test -x "$chrome_bin"
           echo "CHROME_BIN=$chrome_bin" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$chrome_bin" >> "$GITHUB_ENV"
