@@ -14,4 +14,4 @@ OpenSEO can read connected Search Console data, but the account must be connecte
 
 ## Acceptance
 
-Issue #20 remains open until the workflow has produced real URL and origin artifacts for the production domain and the verified Search Console mobile/desktop exports have been reviewed. Missing data is explicitly recorded as missing, not as a successful CWV result.
+The tooling work tracked by Issue #20 is complete and #20 is closed. The optional owner-operated production audit was separately closed as not planned in Issue #90. This is not a software-completion gate. No production CrUX query or Search Console export has been performed, and no field-data pass is claimed. If a production audit is explicitly prioritized later, reopen or create a new tracking item only after the operator-controlled URL, secret, and verified Search Console property are available.
