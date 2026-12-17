@@ -73,6 +73,17 @@ class PendingWorkWorkflowTests(unittest.TestCase):
         self.assertNotIn("ref: " + "${{ github.event.pull_request.head.sha }}", workflow)
 
 
+class BrowserBenchmarkWorkflowTests(unittest.TestCase):
+    def test_css_benchmark_uses_runner_chrome_without_external_shell_download(self):
+        workflow = (ROOT / ".github/workflows/css-pipeline-benchmark.yml").read_text(encoding="utf-8")
+        browser_script = (ROOT / "scripts/validate_html_pipeline_browser.mjs").read_text(encoding="utf-8")
+        self.assertIn('command -v google-chrome', workflow)
+        self.assertIn('echo "CHROME_BIN=$chrome_bin" >> "$GITHUB_ENV"', workflow)
+        self.assertNotIn("browsers install", workflow)
+        self.assertIn("headless: true", browser_script)
+        self.assertNotIn('headless: "shell"', browser_script)
+
+
 class CommitMessageTests(unittest.TestCase):
     def test_valid_subjects(self):
         for message in (
