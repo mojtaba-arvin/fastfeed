@@ -8,7 +8,7 @@
 4. Let the delivery layer apply Brotli or gzip.
 5. Measure each route and repeat visit; do not optimize raw bytes at the expense of transfer bytes or caching.
 
-Astro 7.5.1 owns the framework build. PostCSS 8.5.34 remains the transformation engine so PurgeCSS can run in its supported plugin interface. The full Lightning CSS transformer is not enabled; Lightning CSS is selected as Vite's CSS minifier.
+Astro 7.5.1 owns the framework build. PostCSS 8.5.35 remains the transformation engine so PurgeCSS can run in its supported plugin interface. The full Lightning CSS transformer is not enabled; Lightning CSS is selected as Vite's CSS minifier.
 
 ## Dynamic class safety
 
