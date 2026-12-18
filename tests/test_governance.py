@@ -64,13 +64,26 @@ class WorkflowBranchExemptionTests(unittest.TestCase):
 
 
 class PendingWorkWorkflowTests(unittest.TestCase):
-    def test_refresh_admits_declared_pull_request_lifecycle_events(self):
+    def test_privileged_refresh_uses_completed_unprivileged_pull_request_signal(self):
         workflow = (ROOT / ".github/workflows/pending-actions.yml").read_text(encoding="utf-8")
-        self.assertIn("pull_request_target:", workflow)
-        self.assertIn("types: [opened, reopened, synchronize, closed, ready_for_review, converted_to_draft]", workflow)
-        self.assertIn("github.event_name == 'pull_request_target'", workflow)
+        self.assertIn('workflows: ["Pending work PR event"]', workflow)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", workflow)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", workflow)
+        self.assertNotIn("pull_request_target", workflow)
         self.assertIn("ref: " + "${{ github.event.repository.default_branch }}", workflow)
         self.assertNotIn("ref: " + "${{ github.event.pull_request.head.sha }}", workflow)
+        self.assertIn("issues: write", workflow)
+        self.assertIn("pull-requests: read", workflow)
+
+    def test_pull_request_signal_is_unprivileged_and_does_not_checkout_pr_code(self):
+        workflow = (ROOT / ".github/workflows/pending-actions-pr-event.yml").read_text(encoding="utf-8")
+        self.assertIn("pull_request:", workflow)
+        self.assertIn("types: [opened, reopened, synchronize, closed, ready_for_review, converted_to_draft]", workflow)
+        self.assertIn("permissions:\\n  contents: read", workflow)
+        self.assertNotIn("issues: write", workflow)
+        self.assertNotIn("pull-requests: write", workflow)
+        self.assertNotIn("actions/checkout", workflow)
+        self.assertNotIn("pull_request_target", workflow)
 
 
 class BrowserBenchmarkWorkflowTests(unittest.TestCase):
