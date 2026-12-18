@@ -37,3 +37,39 @@ The check builds and starts the production image, then verifies:
 - no gzip recompression of AVIF, WebP, or WOFF2 fixtures.
 
 The command requires Docker, curl, and Python 3, but installs no packages on the workstation. The site and its runtime dependencies are built inside the Docker image.
+
+## Operator-selected Brotli edge smoke check
+
+The Docker check above validates the origin contract; it does not prove that a separately deployed edge serves Brotli. After an operator has selected an edge that is documented to support Brotli, set the exact public base URL and a compressible, fingerprinted CSS or JavaScript path from that deployment. Do not use the local Docker origin as a substitute for the edge.
+
+```sh
+set -eu
+: "${EDGE_URL:?Set EDGE_URL to the operator-selected HTTPS edge base URL}"
+: "${EDGE_ASSET_PATH:?Set EDGE_ASSET_PATH to a fingerprinted CSS or JavaScript path}"
+case "$EDGE_URL" in https://*) ;; *) echo "EDGE_URL must use HTTPS" >&2; exit 1 ;; esac
+case "$EDGE_ASSET_PATH" in /*) ;; *) echo "EDGE_ASSET_PATH must start with /" >&2; exit 1 ;; esac
+br_headers="$(mktemp)"
+gzip_headers="$(mktemp)"
+trap 'rm -f "$br_headers" "$gzip_headers"' EXIT
+
+curl --fail --silent --show-error --dump-header "$br_headers" --output /dev/null \
+  -H 'Accept-Encoding: br' "$EDGE_URL$EDGE_ASSET_PATH"
+grep -Eiq '^Content-Encoding:[[:space:]]*br([[:space:]]|$)' "$br_headers"
+grep -Eiq '^Vary:.*Accept-Encoding' "$br_headers"
+
+curl --fail --silent --show-error --dump-header "$gzip_headers" --output /dev/null \
+  -H 'Accept-Encoding: gzip' "$EDGE_URL$EDGE_ASSET_PATH"
+grep -Eiq '^Content-Encoding:[[:space:]]*gzip([[:space:]]|$)' "$gzip_headers"
+grep -Eiq '^Vary:.*Accept-Encoding' "$gzip_headers"
+
+etag="$(awk 'BEGIN { IGNORECASE=1 } /^ETag:/ { sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit }' "$br_headers")"
+test -n "$etag"
+status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+  -H 'Accept-Encoding: br' -H "If-None-Match: $etag" "$EDGE_URL$EDGE_ASSET_PATH")"
+test "$status" = 304
+printf '%s\n' 'Brotli, gzip fallback, Vary, and conditional revalidation checks passed.'
+```
+
+Run the Brotli and gzip requests sequentially against the same URL to expose a cache that incorrectly reuses one encoding for the other. The `Vary: Accept-Encoding` assertion and the observed `Content-Encoding` on both responses are required; a cache purge or a provider-specific cache-key rule may also be necessary. Repeat after any edge configuration or cache-policy change.
+
+Record the edge URL (without credentials or query secrets), provider/module and deployed configuration revision, asset path, UTC test time, response headers, and exact FastFeed commit in the existing Issue. Treat missing `br`, missing gzip fallback, missing `Vary`, absent ETag/304, or a cache-encoding mismatch as a failed check. Do not mark Issue #52 complete until the actual operator-selected edge passes and its evidence is attached. No edge endpoint or provider is assumed by this runbook.
