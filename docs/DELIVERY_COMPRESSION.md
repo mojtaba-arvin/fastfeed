@@ -62,7 +62,7 @@ curl --fail --silent --show-error --dump-header "$gzip_headers" --output /dev/nu
 grep -Eiq '^Content-Encoding:[[:space:]]*gzip([[:space:]]|$)' "$gzip_headers"
 grep -Eiq '^Vary:.*Accept-Encoding' "$gzip_headers"
 
-etag="$(awk 'BEGIN { IGNORECASE=1 } /^ETag:/ { sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit }' "$br_headers")"
+etag="$(sed -n 's/^[Ee][Tt][Aa][Gg]:[[:space:]]*//p' "$br_headers" | sed -n '1p' | tr -d '\r')"
 test -n "$etag"
 status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
   -H 'Accept-Encoding: br' -H "If-None-Match: $etag" "$EDGE_URL$EDGE_ASSET_PATH")"
