@@ -1,0 +1,39 @@
+name: Pending work PR event
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed, ready_for_review, converted_to_draft]
+
+# This workflow is deliberately unprivileged. A separate workflow_run consumer
+# checks out only the protected default branch and publishes the full snapshot.
+permissions:
+  contents: read
+
+jobs:
+  signal:
+    name: Signal trusted pending-work refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Validate and record PR lifecycle metadata
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PR_NUMBER"
+          test -n "$PR_ACTION"
+          test -n "$PR_HEAD_SHA"
+          {
+            printf '%s\\n' '### Pending-work PR lifecycle signal'
+            printf '%s\\n' "- Event: $PR_ACTION"
+            printf '%s\\n' "- Pull request: #$PR_NUMBER"
+            printf '%s\\n' "- Observed head SHA: $PR_HEAD_SHA"
+            printf '%s\\n' '- No PR code was checked out or executed.'
+            printf '%s\\n' '- The privileged snapshot refresh runs separately from the protected default branch.'
+          } >> "$GITHUB_STEP_SUMMARY"
