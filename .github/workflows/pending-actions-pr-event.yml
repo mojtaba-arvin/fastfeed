@@ -30,10 +30,10 @@ jobs:
           test -n "$PR_ACTION"
           test -n "$PR_HEAD_SHA"
           {
-            printf '%s\\n' '### Pending-work PR lifecycle signal'
-            printf '%s\\n' "- Event: $PR_ACTION"
-            printf '%s\\n' "- Pull request: #$PR_NUMBER"
-            printf '%s\\n' "- Observed head SHA: $PR_HEAD_SHA"
-            printf '%s\\n' '- No PR code was checked out or executed.'
-            printf '%s\\n' '- The privileged snapshot refresh runs separately from the protected default branch.'
+            printf '%s\n' '### Pending-work PR lifecycle signal'
+            printf '%s\n' "- Event: $PR_ACTION"
+            printf '%s\n' "- Pull request: #$PR_NUMBER"
+            printf '%s\n' "- Observed head SHA: $PR_HEAD_SHA"
+            printf '%s\n' '- No PR code was checked out or executed.'
+            printf '%s\n' '- The privileged snapshot refresh runs separately from the protected default branch.'
           } >> "$GITHUB_STEP_SUMMARY"
