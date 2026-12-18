@@ -79,7 +79,7 @@ class PendingWorkWorkflowTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/pending-actions-pr-event.yml").read_text(encoding="utf-8")
         self.assertIn("pull_request:", workflow)
         self.assertIn("types: [opened, reopened, synchronize, closed, ready_for_review, converted_to_draft]", workflow)
-        self.assertIn("permissions:\\n  contents: read", workflow)
+        self.assertIn("permissions:" + chr(10) + "  contents: read", workflow)
         self.assertNotIn("issues: write", workflow)
         self.assertNotIn("pull-requests: write", workflow)
         self.assertNotIn("actions/checkout", workflow)
