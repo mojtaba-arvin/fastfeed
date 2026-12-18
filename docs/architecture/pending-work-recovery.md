@@ -4,7 +4,7 @@
 
 **Scope:** New template repositories, schema-v2 template updates, and first-time adoption of existing repositories
 
-**Implementation:** `.github/workflows/pending-actions.yml`, `.github/workflows/pending-actions-manual.yml`, `scripts/github-repository-bootstrap/pending_actions.py`, `schemas/pending-actions-v2.schema.json`, and `scripts/github-repository-bootstrap/configure_auto_merge.py`
+**Implementation:** `.github/workflows/pending-actions-pr-event.yml`, `.github/workflows/pending-actions.yml`, `.github/workflows/pending-actions-manual.yml`, `scripts/github-repository-bootstrap/pending_actions.py`, `schemas/pending-actions-v2.schema.json`, and `scripts/github-repository-bootstrap/configure_auto_merge.py`
 
 ## 1. Problem and outcome
 
@@ -89,7 +89,7 @@ Connector edits to the state Issue can trigger one repair run for the `edited` a
 
 The event workflow explicitly allows state-Issue `closed`, `deleted`, `edited`, and `unlabeled` events through the refresh condition. Routine events on the labeled state Issue remain excluded. Workflow-originated Issue writes use `GITHUB_TOKEN` and do not recursively trigger another workflow run. A deleted state Issue is absent from the Issue query, so the next refresh creates a replacement. A closed state Issue is queried explicitly and reopened only when its reserved marker or exact reserved title plus state label establishes its identity; its title, label, body, open state, and exact read-back are then verified. A malformed reserved Issue is repaired only when the same identity evidence is present. Multiple candidates remain a hard failure.
 
-The workflow rebuilds current state on relevant PR open/reopen/synchronize/close events; open and closed Issue edit/assignment/close/reopen/label events, plus state-Issue close/delete/edit/unlabel recovery actions; creation and pushes of issue-linked branches (including `work/issue-N-execution`); branch deletion; manual dispatch; and a periodic repair schedule. Branch events are filtered to the repository's `issue-<number>-` naming token to avoid refreshing for unrelated branches. It does not listen to comments, review events, or check-suite events because those do not affect duplicate branch/PR detection.
+The workflow rebuilds current state on relevant PR open/reopen/synchronize/close/ready/draft events through a two-stage, least-privilege bridge. `.github/workflows/pending-actions-pr-event.yml` listens to ordinary `pull_request` events with read-only `contents` permission, validates only the event metadata, and does not check out or execute PR code. After that signal workflow completes successfully, `.github/workflows/pending-actions.yml` receives `workflow_run`, checks out the protected default branch, and publishes the complete snapshot with only `issues: write` and `pull-requests: read`. This avoids dependence on the public-repository `pull_request_target` event policy while preserving the trusted-code boundary. The privileged consumer never downloads artifacts from the signal workflow or uses its head ref. The same consumer also handles open and closed Issue edit/assignment/close/reopen/label events, state-Issue close/delete/edit/unlabel recovery actions, creation and pushes of issue-linked branches (including `work/issue-N-execution`), branch deletion, and the periodic repair schedule. Branch events are filtered to the repository's `issue-<number>-` naming token to avoid refreshing for unrelated branches. It does not listen to comments, review events, or check-suite events because those do not affect duplicate branch/PR detection.
 
 New branches and pushes without a PR are detected by the scheduled rebuild. The schedule is a repair mechanism, not a freshness SLA. An event whose workflow has not started cannot appear in the previous Issue body.
 
@@ -99,7 +99,7 @@ Each run reconstructs current state rather than applying event deltas. Collectio
 
 The refresh job uses a repository-scoped concurrency group with `queue: single` and `cancel-in-progress: false`, so only one refresh writer can publish at a time; retries then read and repair the same reserved Issue rather than creating a parallel state record. Independent agent starts use the deterministic Issue ref and GitHub's atomic create-ref operation as their claim boundary. Because each refresh rebuilds current state, an older pending run may be replaced by the newest pending run while the active run is allowed to finish. This setting applies only to this job.
 
-The workflow requires only:
+The unprivileged PR signal requires only `contents: read` and performs no checkout or write operation. The separate privileged `workflow_run` consumer requires only:
 - `contents: read` to check out trusted default-branch source;
 - `issues: write` to create the reserved label/Issue and update the body;
 - `pull-requests: read` to enumerate open PRs.
@@ -176,7 +176,7 @@ A repository with a valid schema-v2 manifest uses the updater, not first-time ad
 
 ## 11. Security and ownership
 
-- The refresh workflow checks out only the trusted default branch; it never checks out or executes PR head code.
+- The PR signal workflow has no write permission and does not check out PR code. The privileged `workflow_run` refresh checks out only the trusted default branch; it never downloads signal artifacts or checks out/executes PR head code.
 - The workflow token is scoped to the current repository and only the permissions needed to read Issues/PRs/check state and write the dedicated state Issue.
 - The generator accepts no arbitrary repository URL or branch path from Issue/PR bodies.
 - The state Issue is written only by the refresh workflow; agents are readers. If it is closed, deleted, or malformed, a qualifying recovery event triggers reconstruction from current GitHub state; ambiguous duplicate state Issues fail closed.
