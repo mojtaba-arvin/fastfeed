@@ -26,7 +26,7 @@
     "lhci:benchmark": "lhci autorun --config=lighthouserc.benchmark.cjs",
     "verify:image-fixtures": "node scripts/verify_image_fixtures.mjs"
   },
-  "dependencies": { "astro": "7.5.1" },
+  "dependencies": { "astro": "7.5.2" },
   "devDependencies": {
     "@astrojs/sitemap": "3.7.8",
     "@fullhuman/postcss-purgecss": "9.1.0",
