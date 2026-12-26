@@ -2,7 +2,7 @@
 
 ## Implementation contract
 
-FastFeed uses Astro 7.4.14 `astro:assets` and the native `Picture` component. Sharp 0.35.6 is an explicit development dependency because the deterministic fixture generator and quality/size verifier invoke the same native transformation engine used by Astro. It is not imported by browser code or shipped as a runtime dependency.
+FastFeed uses Astro 7.5.2 `astro:assets` and the native `Picture` component. Sharp 0.35.6 is resolved through Astro's optional image-service dependency; the deterministic fixture generator and quality/size verifier invoke that native transformation engine. Sharp is not a direct project dependency, imported by browser code, or shipped as a runtime dependency.
 
 Source images belong under `src/` for build-time transformation. Files under `public/` are copied as-is. Article frontmatter may provide `coverImage` and must provide non-empty `coverImageAlt` whenever an image is present.
 
