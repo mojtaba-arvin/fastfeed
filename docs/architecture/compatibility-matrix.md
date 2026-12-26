@@ -55,8 +55,8 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 
 ## Primary sources
 
-- [Astro 7.5.1 package manifest](https://github.com/withastro/astro/blob/astro@7.5.2/packages/astro/package.json)
-- [Astro 7.5.1 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@7.5.1/packages/integrations/sitemap/package.json)
+- [Astro 7.5.2 package manifest](https://github.com/withastro/astro/blob/astro@7.5.2/packages/astro/package.json)
+- [Astro 7.5.2 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@7.5.2/packages/integrations/sitemap/package.json)
 - [Astro 7 image optimization](https://docs.astro.build/en/guides/images/)
 - [Astro 7 configuration reference](https://docs.astro.build/en/reference/configuration-reference/)
 - [Vite 8 build options](https://v8.vite.dev/config/build-options)
