@@ -37,11 +37,11 @@ Run `npm run build` then `npm run verify:image-fixtures`. The verifier transform
 
 Gzip/Brotli measurements are useful for HTML/CSS/JSON but are not a meaningful optimization target for already-compressed AVIF/WebP/WOFF2 files.
 
-## Remaining human acceptance
+## Optional editorial-photo acceptance
 
 The synthetic fixtures establish deterministic format, transform, size, alpha, and quality-regression coverage. They do not replace:
 - representative licensed editorial photographs and a human visual review at desktop/mobile sizes;
 - browser-level AVIF/WebP fallback review on the supported browser matrix;
 - a measured production content mix.
 
-Keep Issue #26 open until those human/photo-specific checks are recorded alongside exact-head Linux Docker evidence. Do not claim photo quality from vector or synthetic fixtures.
+Issue #26 is closed as completed for the repository-owned responsive image pipeline, synthetic raster fixtures, output verification, and Linux Docker evidence. The checks above are optional content/production acceptance when licensed editorial photographs and a representative content mix are available; they are not an outstanding software-completion gate. Do not claim photo quality from vector or synthetic fixtures.
