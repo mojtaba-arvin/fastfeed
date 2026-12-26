@@ -16,7 +16,8 @@ The 2026-12-03 optimized starter-route baseline measured 2,925 raw HTML bytes, 1
 | mini-css-class-name | 0.16.0 | Production CSS Module class-name shortening; zero runtime dependencies |
 | @lhci/cli | 0.18.0 | Local mobile Lighthouse CI, three runs, filesystem reports; dev-only |
 | esbuild | 0.28.2 | Patched Vite optional peer; not selected as the minifier |
-| puppeteer-core | 26.3.0 | Browser automation for the local Lighthouse toolchain; dev-only | Sharp | 0.35.6 resolved | Astro image service native dependency |
+| puppeteer-core | 26.3.0 | Browser automation for the local Lighthouse toolchain; dev-only |
+| Sharp | 0.35.6 resolved | Astro image service native dependency |
 
 ## Build stages
 
