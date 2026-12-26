@@ -1,12 +1,12 @@
 # Dependency and compatibility matrix
 
-**Research snapshot:** 2026-12-17. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation package manifest pins Astro 7.5.1; its managed Vite dependency resolves to 8.4.2. Sharp resolves to 0.35.6 on Node >=22.23.4.
+**Research snapshot:** 2026-12-17. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation package manifest pins Astro 7.5.2; its managed Vite dependency resolves to 8.4.2. Sharp resolves to 0.35.6 on Node >=22.23.4.
 
 | Layer | Selected baseline | Compatibility / evidence | Status |
 | --- | --- | --- | --- |
-| Runtime | Node.js >=22.23.4 | Satisfies Astro 7.5.1 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
-| Framework | Astro 7.5.1 pinned and locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
-| Bundler | Vite 8.4.2 resolved by Astro 7.5.1 | Astro-managed; do not install/pin a second Vite. | Selected |
+| Runtime | Node.js >=22.23.4 | Satisfies Astro 7.5.2 and PurgeCSS 9.1.0 Node engine requirements. | Selected |
+| Framework | Astro 7.5.2 pinned and locked | Exact resolved version is in package-lock; Vite is managed by Astro. | Selected |
+| Bundler | Vite 8.4.2 resolved by Astro 7.5.2 | Astro-managed; do not install/pin a second Vite. | Selected |
 | Language | TypeScript strictest preset | Astro strictest config; no browser runtime cost. | Selected |
 | Package manager | npm | Lockfile is committed; CI uses npm ci. | Selected |
 | HTML whitespace compression | Astro compressHTML | Native transform; no second HTML minifier installed. | Selected |
@@ -16,12 +16,12 @@
 | JS minification | terser 5.51.4 | Vite 8 supports minify=terser; configured for 3 compression passes, console/debugger removal. BSD-2-Clause. | Installed/configured; no JS bundle currently to measure |
 | esbuild | 0.28.2 | Dev optional peer | Pinned above Vite 8's optional peer range to avoid npm resolving the vulnerable 0.27.x/0.28.0 versions. Not selected as the production minifier. MIT. | Installed |
 | PostCSS | 8.5.35 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
-| Lab performance audits | @lhci/cli 0.17.0 | Dev-only Lighthouse CI; Node >=22.19, three mobile + three desktop samples, local Chrome and filesystem reports; no external report service. Its transitive tree emits deprecation warnings for inflight, rimraf 3 and glob 7; full npm audit passes, but monitor upstream maintenance. | Installed/configured; exact-head CI verified |
+| Lab performance audits | @lhci/cli 0.18.0 | Dev-only Lighthouse CI; Node >=22.19, three mobile + three desktop samples, local Chrome and filesystem reports; no external report service. Its transitive tree emits deprecation warnings for inflight, rimraf 3 and glob 7; full npm audit passes, but monitor upstream maintenance. | Installed/configured; exact-head CI verified |
 | Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
-| Sitemap | @astrojs/sitemap 3.7.8 | Version from Astro 7.5.1 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
+| Sitemap | @astrojs/sitemap 3.7.8 | Version from Astro 7.5.2 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
 | UI islands | None | Add official @astrojs/preact only for a proven interactive requirement. | Deferred |
 | Analytics | None | CrUX/Search Console field data first; no third-party JS by default. | Excluded |
-| Browser testing | Playwright | Dev-only; install after route/content fixtures exist. | Planned |
+| Browser testing | puppeteer-core 26.3.0 | Dev-only browser automation using the runner-provided Chrome binary. | Installed/configured; exact-head CI verified |
 | Performance audit | Lighthouse CI | Dev-only; collect repeated production-build samples before blocking score gates. | Configured; exact-head CI verified |
 | Delivery compression | Brotli/Gzip at CDN or server | Separate from build minification; verify actual Content-Encoding and cache headers. | Docker gzip configured; Brotli/CDN verification pending |
 | Deployment | Static host/CDN | No server adapter required for current static output. | Selected |
@@ -55,7 +55,7 @@ The full 23-plugin inventory and Astro equivalents are documented in [phdnews op
 
 ## Primary sources
 
-- [Astro 7.5.1 package manifest](https://github.com/withastro/astro/blob/astro@7.5.1/packages/astro/package.json)
+- [Astro 7.5.1 package manifest](https://github.com/withastro/astro/blob/astro@7.5.2/packages/astro/package.json)
 - [Astro 7.5.1 sitemap integration manifest](https://github.com/withastro/astro/blob/astro@7.5.1/packages/integrations/sitemap/package.json)
 - [Astro 7 image optimization](https://docs.astro.build/en/guides/images/)
 - [Astro 7 configuration reference](https://docs.astro.build/en/reference/configuration-reference/)
