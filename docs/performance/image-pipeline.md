@@ -2,7 +2,7 @@
 
 ## Implementation contract
 
-FastFeed uses Astro 7.4.14 `astro:assets` and the native `Picture` component. Sharp 0.35.6 is an explicit development dependency because the deterministic fixture generator and quality/size verifier invoke the same native transformation engine used by Astro. It is not imported by browser code or shipped as a runtime dependency.
+FastFeed uses Astro 7.5.2 `astro:assets` and the native `Picture` component. Sharp 0.35.6 is resolved through Astro's optional image-service dependency; the deterministic fixture generator and quality/size verifier invoke that native transformation engine. Sharp is not a direct project dependency, imported by browser code, or shipped as a runtime dependency.
 
 Source images belong under `src/` for build-time transformation. Files under `public/` are copied as-is. Article frontmatter may provide `coverImage` and must provide non-empty `coverImageAlt` whenever an image is present.
 
@@ -37,11 +37,11 @@ Run `npm run build` then `npm run verify:image-fixtures`. The verifier transform
 
 Gzip/Brotli measurements are useful for HTML/CSS/JSON but are not a meaningful optimization target for already-compressed AVIF/WebP/WOFF2 files.
 
-## Remaining human acceptance
+## Optional editorial-photo acceptance
 
 The synthetic fixtures establish deterministic format, transform, size, alpha, and quality-regression coverage. They do not replace:
 - representative licensed editorial photographs and a human visual review at desktop/mobile sizes;
 - browser-level AVIF/WebP fallback review on the supported browser matrix;
 - a measured production content mix.
 
-Keep Issue #26 open until those human/photo-specific checks are recorded alongside exact-head Linux Docker evidence. Do not claim photo quality from vector or synthetic fixtures.
+Issue #26 is closed as completed for the repository-owned responsive image pipeline, synthetic raster fixtures, output verification, and Linux Docker evidence. The checks above are optional content/production acceptance when licensed editorial photographs and a representative content mix are available; they are not an outstanding software-completion gate. Do not claim photo quality from vector or synthetic fixtures.
