@@ -1,6 +1,6 @@
 # Dependency and compatibility matrix
 
-**Research snapshot:** 2026-12-17. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation package manifest pins Astro 7.5.2; its managed Vite dependency resolves to 8.4.2. Sharp resolves to 0.35.6 on Node >=22.23.4.
+**Research snapshot:** 2026-12-26. Revalidate upstream documentation and package metadata before each upgrade. Astro foundation package manifest pins Astro 7.5.2; its managed Vite dependency resolves to 8.4.2. Sharp resolves to 0.35.6 on Node >=22.23.4.
 
 | Layer | Selected baseline | Compatibility / evidence | Status |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@
 | esbuild | 0.28.2 | Dev optional peer | Pinned above Vite 8's optional peer range to avoid npm resolving the vulnerable 0.27.x/0.28.0 versions. Not selected as the production minifier. MIT. | Installed |
 | PostCSS | 8.5.35 | Explicit dev peer, same version already resolved in Astro/Vite graph. | Installed |
 | Lab performance audits | @lhci/cli 0.18.0 | Dev-only Lighthouse CI; Node >=22.19, three mobile + three desktop samples, local Chrome and filesystem reports; no external report service. Its transitive tree emits deprecation warnings for inflight, rimraf 3 and glob 7; full npm audit passes, but monitor upstream maintenance. | Installed/configured; exact-head CI verified |
-| Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Available; content fixtures pending |
+| Image service | Astro Image/Picture + Sharp 0.35.6 | Sharp is already resolved as Astro's optional dependency; do not duplicate it. | Synthetic raster fixtures and output checks verified; licensed editorial-photo review is optional when content is supplied. |
 | Sitemap | @astrojs/sitemap 3.7.8 | Version from Astro 7.5.2 release tag; official integration. Enabled only with real SITE_URL. | Installed; canonical origin pending |
 | UI islands | None | Add official @astrojs/preact only for a proven interactive requirement. | Deferred |
 | Analytics | None | CrUX/Search Console field data first; no third-party JS by default. | Excluded |
