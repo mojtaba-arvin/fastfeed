@@ -1,6 +1,6 @@
 # FastFeed optimization toolchain
 
-The following table reflects the current package manifest and lockfile after dependency PRs #146 and #148 merged on 2026-12-24. On exact `main` SHA `5d4938756609663b1350f09b04bd931a26b4a8ad`, GitHub Actions verified the production build, Docker delivery smoke test, semantic HTML, output budgets, CSS pipeline benchmark, and governance checks.
+The following table reflects the current package manifest and lockfile after dependency PRs #146 and #148 merged on 2026-12-24. On exact final `main` SHA `03c733f271f30a85ab7b65b9b8ab9b3140b2293b`, GitHub Actions verified the production build, Docker delivery smoke test, semantic HTML, output budgets, CSS pipeline benchmark, and governance checks. The exact-head dependency audit also passed on PR #150.
 
 The 2026-12-03 optimized starter-route baseline measured 2,925 raw HTML bytes, 1,468 gzip bytes, and 1,085 Brotli bytes; the separate favicon added 227 raw / 181 gzip / 166 Brotli bytes. Total static output was 3,152 raw / 1,649 gzip / 1,251 Brotli bytes. It emitted no browser JavaScript. A same-compressor baseline with readable CSS Module names was 2,951 / 1,479 / 1,097 bytes, so short names saved 26 raw, 11 gzip and 12 Brotli bytes on that route. These are historical starter-page measurements, not a post-upgrade byte comparison; representative content and image routes still need to be benchmarked.
 
