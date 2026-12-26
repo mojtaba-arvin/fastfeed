@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-FastFeed uses Astro 7.4.14 with `compressHTML: true`, Vite 8.4.1, Lightning CSS 1.33.0 for CSS minification, and Terser 5.51.4 for JavaScript minification. Astro's HTML compression is the only production HTML minification stage. Do not install or activate `html-minifier-terser` until a representative benchmark demonstrates additional compressed transfer savings and semantic safety.
+The current framework baseline is Astro 7.5.2 with `compressHTML: true` and Vite 8.4.2, plus Lightning CSS 1.33.0 for CSS minification and Terser 5.51.4 for JavaScript minification. The starter-route byte measurements below are historical measurements from the earlier Astro 7.4.14 / Vite 8.4.1 baseline, not a post-upgrade comparison. Astro's HTML compression is the only production HTML minification stage. Do not install or activate `html-minifier-terser` until a representative benchmark demonstrates additional compressed transfer savings and semantic safety.
 
 The starter currently emits zero browser JavaScript. No JavaScript minification saving is claimed.
 
