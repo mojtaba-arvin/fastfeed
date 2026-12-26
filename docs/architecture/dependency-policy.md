@@ -27,7 +27,8 @@ For every candidate, record:
 | HTML compression | Astro compressHTML | Native HTML whitespace compression; no duplicate minifier. |
 | Images | Astro image service + Sharp 0.35.6 | Sharp is already resolved through Astro's optional dependency. |
 | Sitemap | @astrojs/sitemap 3.7.8 | Official integration aligned to Astro 7.5.2; requires SITE_URL. |
-| Lab performance audits | @lhci/cli 0.18.0 + puppeteer-core 26.3.0 | Local Lighthouse CI and runner-provided Chrome automation; no external report service. |\n| CSS Module identifiers | mini-css-class-name 0.16.0 | Use only through Vite CSS Modules; it rewrites module mapping and CSS together, never global/CMS classes. |
+| Lab performance audits | @lhci/cli 0.18.0 + puppeteer-core 26.3.0 | Local Lighthouse CI and runner-provided Chrome automation; no external report service. |
+| CSS Module identifiers | mini-css-class-name 0.16.0 | Use only through Vite CSS Modules; it rewrites module mapping and CSS together, never global/CMS classes. |
 | CSS framework | Not installed | Native CSS is smaller for the current design surface. |
 | UI renderer | Not installed | No interactive island requirement yet. |
 | Analytics / tag manager | Excluded by default | Third-party scripts are not allowed in the critical path without a separate decision. |
