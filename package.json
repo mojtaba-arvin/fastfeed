@@ -29,7 +29,7 @@
     "verify:image-fixtures": "node scripts/verify_image_fixtures.mjs"
   },
   "dependencies": {
-    "astro": "7.5.2"
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "@astrojs/sitemap": "3.7.8",
